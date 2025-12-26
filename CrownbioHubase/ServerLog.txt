@@ -413218,3 +413218,9 @@ USER CODE=admin
 2025-12-23 10:34:51,476 [11524] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
 2025-12-23 10:34:51,597 [66044] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.LOCATION
 2025-12-23 10:34:52,118 [5300] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.DROPDOWNLIST
+2025-12-25 17:40:46,208 [52444] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2025-12-25 17:40:46,677 [52444] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_PERM
+2025-12-25 17:40:46,726 [52444] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER_LOG
+2025-12-25 17:40:48,810 [52444] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
+2025-12-25 17:40:54,010 [78268] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.DROPDOWNLIST
+2025-12-25 17:40:54,384 [52444] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PDXMODEL_INFO
