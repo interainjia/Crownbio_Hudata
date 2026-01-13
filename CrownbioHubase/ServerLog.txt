@@ -413224,3 +413224,12 @@ USER CODE=admin
 2025-12-25 17:40:48,810 [52444] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
 2025-12-25 17:40:54,010 [78268] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.DROPDOWNLIST
 2025-12-25 17:40:54,384 [52444] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PDXMODEL_INFO
+2026-01-13 09:46:39,243 [67388] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-01-13 09:46:39,695 [67388] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_PERM
+2026-01-13 09:46:39,745 [67388] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER_LOG
+2026-01-13 09:46:42,406 [67388] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
+2026-01-13 09:56:47,762 [56588] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-01-13 09:56:48,145 [56588] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_PERM
+2026-01-13 09:56:48,197 [56588] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER_LOG
+2026-01-13 09:56:51,854 [36016] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
+2026-01-13 09:57:44,464 [47532] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.REVIVAL
