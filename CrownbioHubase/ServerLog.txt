@@ -413328,3 +413328,23 @@ USER CODE=admin
 2026-01-23 09:49:24,661 [47264] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
 2026-01-23 09:49:35,151 [31684] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.DROPDOWNLIST
 2026-01-23 09:49:36,679 [76440] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.LOCATION
+2026-03-04 15:39:08,965 [24948] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-03-04 15:39:09,757 [24948] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_PERM
+2026-03-04 15:39:09,803 [24948] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER_LOG
+2026-03-04 15:39:09,938 [60972] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
+2026-03-04 15:39:25,738 [24948] ERROR ExceptionLogger [(null)] - Incorrect syntax near '15'.   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, Boolean inRetry, SqlDataReader ds, Boolean describeParameterEncryptionRequest)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean& usedCache, Boolean asyncWrite, Boolean inRetry)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at System.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior, String method)
+   at Microsoft.Practices.EnterpriseLibrary.Data.Database.DoExecuteReader(DbCommand command, CommandBehavior cmdBehavior)
+   at Microsoft.Practices.EnterpriseLibrary.Data.Database.ExecuteReader(DbCommand command)
+   at Crownbio.DAL.DbHelperSQL.getReader(String strSql, SqlParameter[] cmdParms) in D:\010-Work\0010-Projects\16.HuData\00.Source code\Crownbio_HuData\SQLServerDAL\DbHelperSQL.cs:line 485SELECT SYS_USER_LOG.USER_LOG_ID AS USER_LOG_ID,0 AS CHECK_CODE,SYS_USER_LOG.USER_CODE AS USER_CODE,SYS_USER_LOG.USER_NAME AS USER_NAME,SYS_USER_LOG.ROLE_TYPE AS ROLE_TYPE,SYS_USER_LOG.EMAIL AS EMAIL,SYS_USER_LOG.REMARK AS REMARK,SYS_USER_LOG.IP AS IP,SYS_USER_LOG.LOGIN_TIME AS LOGIN_TIME,SYS_USER_LOG.LOGOUT_TIME AS LOGOUT_TIME FROM SYS_USER_LOG SYS_USER_LOG  WHERE  LOGIN_TIME = 2026-03-04 15:39:09 and USER_CODE = yuan.meng@crownbio.com ORDER BY SYS_USER_LOG.USER_CODE    PARAMETERS:
+
+2026-03-04 15:39:25,767 [24948] INFO  ExceptionLogger [(null)] - ERROR   SELECT(DAL) : System.Data.IDataReader getReader(System.String, System.Data.SqlClient.SqlParameter[]) Incorrect syntax near '15'.,SQL=SELECT SYS_USER_LOG.USER_LOG_ID AS USER_LOG_ID,0 AS CHECK_CODE,SYS_USER_LOG.USER_CODE AS USER_CODE,SYS_USER_LOG.USER_NAME AS USER_NAME,SYS_USER_LOG.ROLE_TYPE AS ROLE_TYPE,SYS_USER_LOG.EMAIL AS EMAIL,SYS_USER_LOG.REMARK AS REMARK,SYS_USER_LOG.IP AS IP,SYS_USER_LOG.LOGIN_TIME AS LOGIN_TIME,SYS_USER_LOG.LOGOUT_TIME AS LOGOUT_TIME FROM SYS_USER_LOG SYS_USER_LOG  WHERE  LOGIN_TIME = 2026-03-04 15:39:09 and USER_CODE = yuan.meng@crownbio.com ORDER BY SYS_USER_LOG.USER_CODE    
+2026-03-04 15:39:32,459 [60972] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.TISSUE_WITHDRAW
