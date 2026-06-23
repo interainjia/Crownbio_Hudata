@@ -413463,3 +413463,14 @@ The statement has been terminated.,SQL=INSERT INTO SYS_USER_LOG(USER_CODE,USER_N
 2026-04-22 10:30:36,914 [166908] INFO  ExceptionLogger [(null)] - ERROR   SELECT(DAL) : System.Data.IDataReader getReader(System.String, System.Data.SqlClient.SqlParameter[]) Incorrect syntax near '10'.,SQL=SELECT SYS_USER_LOG.USER_LOG_ID AS USER_LOG_ID,0 AS CHECK_CODE,SYS_USER_LOG.USER_CODE AS USER_CODE,SYS_USER_LOG.USER_NAME AS USER_NAME,SYS_USER_LOG.ROLE_TYPE AS ROLE_TYPE,SYS_USER_LOG.EMAIL AS EMAIL,SYS_USER_LOG.REMARK AS REMARK,SYS_USER_LOG.IP AS IP,SYS_USER_LOG.LOGIN_TIME AS LOGIN_TIME,SYS_USER_LOG.LOGOUT_TIME AS LOGOUT_TIME FROM SYS_USER_LOG SYS_USER_LOG  WHERE  LOGIN_TIME = 2026-04-22 10:23:35 and USER_CODE = xue.ma@crownbio.com ORDER BY SYS_USER_LOG.USER_CODE    
 2026-04-22 10:31:18,737 [166908] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.LOCATION
 2026-04-22 10:31:19,259 [90220] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.DROPDOWNLIST
+2026-06-23 17:23:41,282 [11748] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-06-23 17:23:41,763 [11748] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_PERM
+2026-06-23 17:23:41,814 [11748] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER_LOG
+2026-06-23 17:23:43,755 [58412] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.HUBASE_FUNCTION
+2026-06-23 17:23:44,631 [39944] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.DROPDOWNLIST
+2026-06-23 17:23:44,729 [60696] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.REQUEST
+2026-06-23 17:23:55,206 [27228] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.ANIMAL_INFO
+2026-06-23 17:23:57,392 [58412] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PDXMODEL_INFO
+2026-06-23 17:24:30,468 [39944] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PROJECT_REVIVE
+2026-06-23 17:24:40,373 [39944] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PROJECT_BOOKING
+2026-06-23 17:31:52,009 [39944] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PROJECT_FURTHER_EXPANDING
