@@ -413474,3 +413474,26 @@ The statement has been terminated.,SQL=INSERT INTO SYS_USER_LOG(USER_CODE,USER_N
 2026-06-23 17:24:30,468 [39944] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PROJECT_REVIVE
 2026-06-23 17:24:40,373 [39944] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PROJECT_BOOKING
 2026-06-23 17:31:52,009 [39944] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.PROJECT_FURTHER_EXPANDING
+2026-07-17 10:44:56,151 [48068] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-07-17 12:20:38,926 [17296] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-07-17 13:16:43,771 [36740] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-07-17 13:16:44,398 [36740] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_PERM
+2026-07-17 13:16:47,137 [36740] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER_LOG
+2026-07-17 13:25:56,585 [42052] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER
+2026-07-17 13:26:45,218 [49312] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_PERM
+2026-07-17 13:26:47,264 [49312] INFO  ExceptionLogger [(null)] - Generate the DAL For Crownbio.Model.SYS_USER_LOG
+2026-07-17 13:26:51,367 [57096] ERROR ExceptionLogger [(null)] - Incorrect syntax near '13'.   at System.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at System.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at System.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at System.Data.SqlClient.SqlDataReader.TryConsumeMetaData()
+   at System.Data.SqlClient.SqlDataReader.get_MetaData()
+   at System.Data.SqlClient.SqlCommand.FinishExecuteReader(SqlDataReader ds, RunBehavior runBehavior, String resetOptionsString, Boolean isInternal, Boolean forDescribeParameterEncryption, Boolean shouldCacheForAlwaysEncrypted)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReaderTds(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, Boolean async, Int32 timeout, Task& task, Boolean asyncWrite, Boolean inRetry, SqlDataReader ds, Boolean describeParameterEncryptionRequest)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method, TaskCompletionSource`1 completion, Int32 timeout, Task& task, Boolean& usedCache, Boolean asyncWrite, Boolean inRetry)
+   at System.Data.SqlClient.SqlCommand.RunExecuteReader(CommandBehavior cmdBehavior, RunBehavior runBehavior, Boolean returnStream, String method)
+   at System.Data.SqlClient.SqlCommand.ExecuteReader(CommandBehavior behavior, String method)
+   at Microsoft.Practices.EnterpriseLibrary.Data.Database.DoExecuteReader(DbCommand command, CommandBehavior cmdBehavior)
+   at Microsoft.Practices.EnterpriseLibrary.Data.Database.ExecuteReader(DbCommand command)
+   at Crownbio.DAL.DbHelperSQL.getReader(String strSql, SqlParameter[] cmdParms) in D:\010-Work\0010-Projects\16.HuData\00.Source code\Crownbio_HuData\SQLServerDAL\DbHelperSQL.cs:line 485SELECT SYS_USER_LOG.USER_LOG_ID AS USER_LOG_ID,0 AS CHECK_CODE,SYS_USER_LOG.USER_CODE AS USER_CODE,SYS_USER_LOG.USER_NAME AS USER_NAME,SYS_USER_LOG.ROLE_TYPE AS ROLE_TYPE,SYS_USER_LOG.EMAIL AS EMAIL,SYS_USER_LOG.REMARK AS REMARK,SYS_USER_LOG.IP AS IP,SYS_USER_LOG.LOGIN_TIME AS LOGIN_TIME,SYS_USER_LOG.LOGOUT_TIME AS LOGOUT_TIME FROM SYS_USER_LOG SYS_USER_LOG  WHERE  LOGIN_TIME = 2026-07-17 13:26:45 and USER_CODE = runjun.jia@crownbio.com ORDER BY SYS_USER_LOG.USER_CODE    PARAMETERS:
+
+2026-07-17 13:26:51,398 [57096] INFO  ExceptionLogger [(null)] - ERROR   SELECT(DAL) : System.Data.IDataReader getReader(System.String, System.Data.SqlClient.SqlParameter[]) Incorrect syntax near '13'.,SQL=SELECT SYS_USER_LOG.USER_LOG_ID AS USER_LOG_ID,0 AS CHECK_CODE,SYS_USER_LOG.USER_CODE AS USER_CODE,SYS_USER_LOG.USER_NAME AS USER_NAME,SYS_USER_LOG.ROLE_TYPE AS ROLE_TYPE,SYS_USER_LOG.EMAIL AS EMAIL,SYS_USER_LOG.REMARK AS REMARK,SYS_USER_LOG.IP AS IP,SYS_USER_LOG.LOGIN_TIME AS LOGIN_TIME,SYS_USER_LOG.LOGOUT_TIME AS LOGOUT_TIME FROM SYS_USER_LOG SYS_USER_LOG  WHERE  LOGIN_TIME = 2026-07-17 13:26:45 and USER_CODE = runjun.jia@crownbio.com ORDER BY SYS_USER_LOG.USER_CODE    
