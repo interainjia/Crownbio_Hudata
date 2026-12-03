@@ -197,11 +197,15 @@ Move-Item D:\HuData\wwwroot\ServerLog.txt D:\HuData\Logs\
 |---|---|---|---|
 | 2026-12-02 | 代码安全加固（SQL 参数化、上传加固、统一登录校验、删除旧页面），新增 Deploy/Security 脚本 | 仓库 | 已完成 |
 | 2026-12-03 | 创建 `D:\HuData\HudataUploads`，`icacls` 授予 `IIS AppPool\hudata` 修改权限 `(OI)(CI)M` | 服务器 | 已完成，已核对 icacls 输出 |
-| 2026-12-03 | 去掉 HudataUploads 的 `BUILTIN\Users` 继承权限（1.2） | 服务器 | 待确认 |
-| 2026-12-03 | Web.config 加入 `UploadRoot`，关闭 debug/trace/详细错误/目录浏览 | 服务器 | 待确认 |
-| 2026-12-03 | 扫描并归档 `DBtable` `template` `UserControls` `UploadUser` 到 `D:\HuData\Archive_20261203` | 服务器 | 待确认 |
-| 2026-12-03 | 建 `D:\HuData\Logs` 并授权，移动 ServerLog.txt，修改 log4net 路径 | 服务器 | 待确认 |
-| 2026-12-03 | 数据库执行 DB-Hardening.sql，连接字符串改为 hudata_app | 数据库 | 待确认 |
+| 2026-12-03 | 去掉 HudataUploads 的 `BUILTIN\Users` 继承权限（1.2） | 服务器 | 已完成（用户确认） |
+| 2026-12-03 | Web.config 加入 `UploadRoot`，关闭 debug/trace/详细错误/目录浏览 | 服务器 | 已完成（用户确认） |
+| 2026-12-03 | 扫描并归档 `DBtable` `template` `UserControls` `UploadUser` 到 `D:\HuData\Archive_20261203` | 服务器 | 已完成（用户确认） |
+| 2026-12-03 | 建 `D:\HuData\Logs` 并授权，移动 ServerLog.txt，修改 log4net 路径 | 服务器 | 已完成（用户确认） |
+| 2026-12-03 | 数据库执行 DB-Hardening.sql，连接字符串改为 hudata_app | 数据库 | 已完成（用户确认） |
 | 2026-12-03 | git 仓库删除 `CrownbioHubase/UploadUser` 下 15 个上传文件，并用 `git filter-repo` 从全部历史中清除，强制推送 `github/master`（之前的提交哈希全部改变，其它克隆需重新克隆） | 仓库 | 已完成 |
+| 2026-12-03 | 发布版本（Release，10:51 打包）：WebShell 扫描通过，生成基线 `wwwroot.baseline.json`；已部署到服务器 | 本地 + 服务器 | 已完成 |
+| 2026-12-03 | 新增 `Deploy/Security/Server-PostDeploy.ps1`（第 1、2、4 节一键执行脚本） | 仓库 | 已完成 |
+| 2026-12-03 | 服务器上运行 `Verify-Deployment.ps1`（并从另一台机器再运行一次“详细错误页”检查）；在 Revival 页面导入 Excel，确认写入 `HudataUploads	empFile` | 服务器 | 待确认 |
+| 2026-12-03 | `DB-Audit.sql` 配置为每周执行的 SQL Agent 作业 | 数据库 | 待确认 |
 
 执行完“待确认”的项后，请把状态改为“已完成”并写上日期。
