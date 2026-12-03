@@ -46,7 +46,7 @@ namespace PDXmodelBase.HuData
                 if (Request.QueryString["Location_id"] != null)
                 {
                     ParamCollection paralist = new ParamCollection();
-                    paralist.Clause = LOCATION.AID_FIELD + " like '" + Request.QueryString["Location_id"].ToString() + "%'";
+                    paralist.Clause = LOCATION.AID_FIELD + " like " + paralist.AddParam(Request.QueryString["Location_id"].ToString() + "%");
                     BaseList data = bll.Select(paralist, typeof(LOCATION));
                     if (data.Count > 0)
                     {
@@ -100,7 +100,7 @@ namespace PDXmodelBase.HuData
             if (Request.Form["hfAID"] != null)
             {
                 ParamCollection query = new ParamCollection();
-                query.Clause = LOCATION.AID_FIELD + " like '" + Request.Form["hfAID"].ToString() + "%'";
+                query.Clause = LOCATION.AID_FIELD + " like " + query.AddParam(Request.Form["hfAID"].ToString() + "%");
                 BaseList Ldata = bll.Select(query, typeof(LOCATION));
                 ArrayList wells = new ArrayList();
                 if (Ldata.Count > 0)
@@ -120,7 +120,7 @@ namespace PDXmodelBase.HuData
 
 
                 ParamCollection query1 = new ParamCollection();
-                query1.Clause = SPECIMEN_STOCK.LOCATION_ID_FIELD + " = '" + Request.Form["hfAID"].ToString() + "'";
+                query1.Clause = SPECIMEN_STOCK.LOCATION_ID_FIELD + " = " + query1.AddParam(Request.Form["hfAID"].ToString());
                 BaseList data = bll.Select(query1, typeof(SPECIMEN_STOCK));
                 ArrayList have_wells = new ArrayList();
                 foreach (SPECIMEN_STOCK well in data)

@@ -39,7 +39,7 @@ namespace PDXmodelBase.HuData
 
 
                 ParamCollection paraList = new ParamCollection();
-                paraList.Clause = "SYS_USER_ROLE.ROLE_NO='" + ((SYS_ROLE)data[0]).ROLE_NO + "'";
+                paraList.Clause = "SYS_USER_ROLE.ROLE_NO=" + paraList.AddParam(((SYS_ROLE)data[0]).ROLE_NO);
                 BaseList data1 = bll.Select(paraList, typeof(SYS_USER_ROLE));
                 string RoleUser = "";
                 foreach (SYS_USER_ROLE row in data1)
@@ -222,7 +222,7 @@ namespace PDXmodelBase.HuData
                     {
                         string[] roleUsers = hfRoleUserName.Value.Split(',');
                         ParamCollection paralist = new ParamCollection();
-                        paralist.Clause = "SYS_USER_ROLE.ROLE_NO ='" + row.ROLE_NO + "'";
+                        paralist.Clause = "SYS_USER_ROLE.ROLE_NO =" + paralist.AddParam(row.ROLE_NO);
 
                         BaseList dataRoleUser = bll.Select(paralist, typeof(SYS_USER_ROLE));
                         foreach (SYS_USER_ROLE old in dataRoleUser)

@@ -118,23 +118,6 @@ function deleteStocks() {
     });
 }
 
-function deleteStocks2() {
-    $.ajax({
-        type: "POST",
-        dataType: "text",
-        url: "Person.ashx?M=deleteSpecimenStocks2",
-
-        success: function (msg) {
-            if (msg != "") {
-                ShowMsg(msg);
-                $("#Reset1").click();
-                $('#hfStocks_ID').val("-1");
-                $("#dgSpecimenStocks").datagrid('reload');
-                $('#dgSpecimenStocks').datagrid('clearChecked');
-            }
-        }
-    });
-}
 function getdgSpecimenStocks() {
     var msg = CheckIsRole_View(); // 同步获取权限信息
 

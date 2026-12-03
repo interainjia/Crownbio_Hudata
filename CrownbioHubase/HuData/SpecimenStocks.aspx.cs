@@ -81,7 +81,7 @@ namespace PDXmodelBase.HuData
                     string mids = "";
                     foreach (string mid in Request["searchModel_ID"].ToString().Split(','))
                     {
-                        mids += " model_id like '%" + mid + "%' or";
+                        mids += " model_id like " + SqlSafe.Like(mid) + " or";
                     }
                     Clause += "AND (" + mids.TrimEnd('r').TrimEnd('o') + ")";
                 }
@@ -91,7 +91,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_PojectNo"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.IMPORT_PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + Request["S_PojectNo"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(Request["S_PojectNo"].ToString()));
                 }
             }
             if (Request["S_Well_ID"] != null)
@@ -99,7 +99,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Well_ID"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.WELL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + Request["S_Well_ID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(Request["S_Well_ID"].ToString()));
                 }
             }
             if (Request["S_Location_ID"] != null)
@@ -107,7 +107,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Location_ID"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.LOCATION_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + Request["S_Location_ID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(Request["S_Location_ID"].ToString()));
                 }
             }
             if (Request["S_Site_of_Tissue_Collection"] != null)
@@ -115,7 +115,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Site_of_Tissue_Collection"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.SITE_OF_TISSUE_COLLECTION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + Request["S_Site_of_Tissue_Collection"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(Request["S_Site_of_Tissue_Collection"].ToString()));
                 }
             }
             if (Request["S_Preserve_Method"] != null)
@@ -123,7 +123,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Preserve_Method"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.PRESERVE_METHOD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + Request["S_Preserve_Method"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(Request["S_Preserve_Method"].ToString()));
                 }
             }
             if (Request["S_Date_of_Tissue_Collection"] != null)
@@ -131,7 +131,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Date_of_Tissue_Collection"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.DATE_OF_TISSUE_COLLECTION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, Request["S_Date_of_Tissue_Collection"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(Request["S_Date_of_Tissue_Collection"].ToString()));
                 }
             }
             if (Request["S_Animal_Number"] != null)
@@ -139,7 +139,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Animal_Number"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.ANIMAL_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, Request["S_Animal_Number"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(Request["S_Animal_Number"].ToString()));
                 }
             }
             if (Request["S_Pn"] != null)
@@ -147,7 +147,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Pn"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.PN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, Request["S_Pn"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(Request["S_Pn"].ToString()));
                 }
             }
             if (Request["S_Region"] != null)
@@ -155,7 +155,7 @@ namespace PDXmodelBase.HuData
                 if (Request["S_Region"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.REGION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, Request["S_Region"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(Request["S_Region"].ToString()));
                 }
             }
             paraList.Clause = Clause;

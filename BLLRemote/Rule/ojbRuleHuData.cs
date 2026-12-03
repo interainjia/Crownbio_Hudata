@@ -19,10 +19,10 @@ namespace Crownbio.BLL
         {
             StringBuilder strSql = new StringBuilder();
             strSql.Append("SELECT COUNT(Specimen_Stock_ID) as number FROM [Specimen_Stock]");
-            strSql.Append(" where [Location_ID] = '{0}'");
+            strSql.Append(" where [Location_ID] = @Location_ID");
        
             DataSet ds = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString(), Location_ID), ds, "table");
+            DbHelperSQL.Fill(strSql.ToString(), ds, "table", new SqlParameter("@Location_ID", (object)Location_ID ?? DBNull.Value));
             return ds.Tables[0];
         }
         public static DataTable getDTgroup_workload(string mid)
@@ -58,9 +58,9 @@ namespace Crownbio.BLL
         {
             StringBuilder strSql = new StringBuilder();
             strSql.Append(" SELECT * FROM [HuData].[dbo].[ANIMAL_TREE] ");
-            strSql.Append("where P_ID='0' and (case when (SUBSTRING([Model_ID],1,1) collate Chinese_PRC_CS_AI) ='m' then SUBSTRING([Model_ID],2,2) else SUBSTRING([Model_ID],1,2) end ) = '{0}' order by Model_ID");            
+            strSql.Append("where P_ID='0' and (case when (SUBSTRING([Model_ID],1,1) collate Chinese_PRC_CS_AI) ='m' then SUBSTRING([Model_ID],2,2) else SUBSTRING([Model_ID],1,2) end ) = @pcode orderby Model_ID");            
             DataSet ds = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString(),pcode), ds, "table");
+            DbHelperSQL.Fill(strSql.ToString(), ds, "table", new SqlParameter("@pcode", (object)pcode ?? DBNull.Value));
             return ds.Tables[0];
         }
 
@@ -292,9 +292,9 @@ namespace Crownbio.BLL
         public static string getCancerType_Abbr(string cancertype)
         {
             StringBuilder strSql = new StringBuilder();
-            strSql.Append("select Abbreviation from CancerType_Abbr where Cancer_Type = '{0}'");
+            strSql.Append("select Abbreviation from CancerType_Abbr where Cancer_Type = @cancertype");
             DataSet ds = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString(), cancertype), ds, "CancerType_Abbr");
+            DbHelperSQL.Fill(strSql.ToString(), ds, "CancerType_Abbr", new SqlParameter("@cancertype", (object)cancertype ?? DBNull.Value));
             return ds.Tables[0].Rows[0][0].ToString();
         }
         #endregion
@@ -302,18 +302,37 @@ namespace Crownbio.BLL
         public static int DelCheck_SpecimenStocks(string str)
         {
             StringBuilder strSql = new StringBuilder();
+            // str 为前端提交的 ID 列表（1,2,3 或 '1','2'），逐个作为参数传入
+            List<SqlParameter> paras = new List<SqlParameter>();
+            List<string> names = new List<string>();
+            foreach (string part in (str ?? "").Split(','))
+            {
+                string v = part.Trim();
+                if (v.Length >= 2 && v.StartsWith("'") && v.EndsWith("'"))
+                {
+                    v = v.Substring(1, v.Length - 2);
+                }
+                if (v.Length == 0) continue;
+                string name = "@id" + paras.Count;
+                names.Add(name);
+                paras.Add(new SqlParameter(name, v));
+            }
+            if (paras.Count == 0)
+            {
+                return 0;
+            }
             strSql.Append(" delete from [HuData].[dbo].[Specimen_Stock] where CAST(Specimen_Stock_ID as varchar) in (");
-            strSql.Append(str + ")");
-            return DbHelperSQL.ExecuteSql(String.Format(strSql.ToString()));
+            strSql.Append(string.Join(",", names.ToArray()) + ")");
+            return DbHelperSQL.ExecuteSql(strSql.ToString(), paras.ToArray());
         }
 
         public static bool CheckIsAdmin(decimal uid,string role_name)
         {
             StringBuilder strSql = new StringBuilder();
             strSql.Append(" select * from sys_user_role");
-            strSql.Append(" where USER_ID = '{0}' and ROLE_NO in (select ROLE_NO from SYS_ROLE where ROLE_NAME = '"+ role_name + "') ");
+            strSql.Append(" where USER_ID = @uid and ROLE_NO in (select ROLE_NO from SYS_ROLE where ROLE_NAME = @role_name) ");
             DataSet ds = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString(), uid.ToString()), ds, "table");
+            DbHelperSQL.Fill(strSql.ToString(), ds, "table", new SqlParameter("@uid", uid.ToString()), new SqlParameter("@role_name", (object)role_name ?? DBNull.Value));
             DataTable dt = ds.Tables[0];
             if (dt.Rows.Count > 0)
             {

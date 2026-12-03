@@ -605,7 +605,7 @@ namespace Crownbio.BLL
                 Type _dataType = masterdata[0].GetType();
                 UpdateAllByParams(masterdata);
 
-                string clause = "";
+                List<string> keyValues = new List<string>();
                 PropertyInfo idpropertyInfo = _dataType.GetProperty(keyField);
 
 
@@ -615,13 +615,13 @@ namespace Crownbio.BLL
                     if (_data.CurModel == DealModel.Delete)
                     {
                         object keyvalue = idpropertyInfo.GetValue(_data, null);
-                        clause += "'" + keyvalue.ToString() + "',";
+                        keyValues.Add(keyvalue.ToString());
                     }
                 }
-                if (clause != "")
+                if (keyValues.Count > 0)
                 {
                     ParamCollection _paramCollection = new ParamCollection();
-                    _paramCollection.Clause = String.Format("({0}.{1} IN ({2}))", ObjectBLLHelper.getTypeDAL(detailType).TableAliasName, keyField, clause.Substring(0, clause.Length - 1));
+                    _paramCollection.Clause = String.Format("({0}.{1} IN ({2}))", ObjectBLLHelper.getTypeDAL(detailType).TableAliasName, SqlSafe.Identifier(keyField), _paramCollection.AddInParams(keyValues));
                     Delete(_paramCollection, detailType);
                 }
 
@@ -637,7 +637,7 @@ namespace Crownbio.BLL
             Type _dataType = masterdata[0].GetType();
             UpdateAllByParams(masterdata);
 
-            string clause = "";
+            List<string> keyValues = new List<string>();
             PropertyInfo idpropertyInfo = _dataType.GetProperty(keyField);
             for (int i = 0; i < masterdata.Count; i++)
             {
@@ -645,15 +645,15 @@ namespace Crownbio.BLL
                 if (dr.CurModel == DealModel.Delete)
                 {
                     object keyvalue = idpropertyInfo.GetValue(dr, null);
-                    clause += "'" + keyvalue.ToString() + "',";
+                    keyValues.Add(keyvalue.ToString());
                 }
             }
-            if (clause != "")
+            if (keyValues.Count > 0)
             {
                 for (int i = 0; i < detailType.Length; i++)
                 {
                     ParamCollection _paramCollection = new ParamCollection();
-                    _paramCollection.Clause = String.Format("({0}.{1} IN ({2}))", ObjectBLLHelper.getTypeDAL((Type)detailType[i]).TableAliasName, keyField, clause.Substring(0, clause.Length - 1));
+                    _paramCollection.Clause = String.Format("({0}.{1} IN ({2}))", ObjectBLLHelper.getTypeDAL((Type)detailType[i]).TableAliasName, SqlSafe.Identifier(keyField), _paramCollection.AddInParams(keyValues));
                     Delete(_paramCollection, (Type)detailType[i]);
                 }
             }
@@ -668,7 +668,7 @@ namespace Crownbio.BLL
             Type _dataType = masterdata[0].GetType();
             UpdateAllByParams(masterdata);
 
-            string clause = "";
+            List<string> keyValues = new List<string>();
             PropertyInfo idpropertyInfo = _dataType.GetProperty(keyField);
             for (int i = 0; i < masterdata.Count; i++)
             {
@@ -676,15 +676,15 @@ namespace Crownbio.BLL
                 if (dr.CurModel == DealModel.Delete)
                 {
                     object keyvalue = idpropertyInfo.GetValue(dr, null);
-                    clause += "'" + keyvalue.ToString() + "',";
+                    keyValues.Add(keyvalue.ToString());
                 }
             }
-            if (clause != "")
+            if (keyValues.Count > 0)
             {
                 for (int i = 0; i < detailType.Length; i++)
                 {
                     ParamCollection _paramCollection = new ParamCollection();
-                    _paramCollection.Clause = String.Format("({0}.{1} IN ({2}))", ObjectBLLHelper.getTypeDAL((Type)detailType[i]).TableAliasName, keyField, clause.Substring(0, clause.Length - 1));
+                    _paramCollection.Clause = String.Format("({0}.{1} IN ({2}))", ObjectBLLHelper.getTypeDAL((Type)detailType[i]).TableAliasName, SqlSafe.Identifier(keyField), _paramCollection.AddInParams(keyValues));
                     Delete(_paramCollection, (Type)detailType[i]);
                 }
             }

@@ -51,14 +51,53 @@ namespace Crownbio.BLL
 
       
         //总grid
+        /// <summary>
+        /// 这些存储过程在过程内部把字符串参数拼进动态 SQL 的引号中（如 getProjectBooking 中 dt.Model_ID = 拼接 @searchModelID）再 exec，
+        /// 参数化传值也会被注入。调用前对其字符串参数做转义（单引号加倍、去除不安全 Unicode），拼出的字面量与原值一致。
+        /// 彻底修复需在数据库中把这些过程改为 sp_executesql 参数化。
+        /// </summary>
+        private static readonly HashSet<string> DynamicSqlParamProcs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "GetAnimalStatus", "GetAnimalStatus_API", "getProjectBooking", "getProjectBooking_Total", "GetProjectMonitor-2", "GetRequestPart2-2",
+        };
+
+        /// <summary>
+        /// 返回转义后的参数副本（不修改调用方的参数对象，调用方可能复用同一组参数调用多个过程）
+        /// </summary>
+        private static SqlParameter[] EscapeDynamicSqlParams(string proc_name, SqlParameter[] parameters)
+        {
+            if (parameters == null || !DynamicSqlParamProcs.Contains(proc_name))
+            {
+                return parameters;
+            }
+            SqlParameter[] copies = new SqlParameter[parameters.Length];
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                SqlParameter p = parameters[i];
+                if (p != null && p.Value is string)
+                {
+                    SqlParameter c = (SqlParameter)((ICloneable)p).Clone();
+                    c.Value = SqlSafe.StrInner(p.Value);
+                    copies[i] = c;
+                }
+                else
+                {
+                    copies[i] = p == null ? null : (SqlParameter)((ICloneable)p).Clone();
+                }
+            }
+            return copies;
+        }
+
         public static DataTable GetGrid(string proc_name, SqlParameter[] parameters)
         {
+            parameters = EscapeDynamicSqlParams(proc_name, parameters);
             DataSet ds = DbHelperSQL.RunProcedure(proc_name, parameters, "table");
             return ds.Tables[0];
         }
 
         public static int GetTotle(string proc_name, SqlParameter[] parameters)
         {
+            parameters = EscapeDynamicSqlParams(proc_name, parameters);
             IDataReader dataReader = DbHelperSQL.RunProcedureTotle(proc_name, parameters, "table");
             int count = 0;
             while (dataReader.Read())
@@ -125,9 +164,12 @@ namespace Crownbio.BLL
                 StringBuilder buider = new StringBuilder();
                 buider.Append(" INSERT INTO SYS_PERM  ");
                 buider.Append(" (ROLE_NO,FUNCTION_ID,CREATE_BY,CREATE_TIME,UPDATE_BY,UPDATE_TIME) ");
-                buider.Append(" SELECT  '{0}' ,FUNCTION_ID ,'{1}' ,'{2}','{1}' ,'{2}' FROM SYS_PERM  WHERE SYS_PERM.ROLE_NO = '{3}'");
-                string sql = String.Format(buider.ToString(), _NewRole, CacheHelper.getCurrentUser().USER_ID, DateTime.Now.ToString("yyyy-MM-dd HH:mm"), _roleCode);
-                DbHelperSQL.ExecuteSql(sql);
+                buider.Append(" SELECT  @NewRole ,FUNCTION_ID ,@UserId ,@Now,@UserId ,@Now FROM SYS_PERM  WHERE SYS_PERM.ROLE_NO = @RoleCode");
+                DbHelperSQL.ExecuteSql(buider.ToString(),
+                    new SqlParameter("@NewRole", (object)_NewRole ?? DBNull.Value),
+                    new SqlParameter("@UserId", CacheHelper.getCurrentUser().USER_ID.ToString()),
+                    new SqlParameter("@Now", DateTime.Now.ToString("yyyy-MM-dd HH:mm")),
+                    new SqlParameter("@RoleCode", (object)_roleCode ?? DBNull.Value));
             }
             catch (Exception ex)
             {
@@ -155,28 +197,14 @@ namespace Crownbio.BLL
             DbHelperSQL.Fill(String.Format(strSql.ToString()), ds1, "table");
             return ds1.Tables[0];
         }
-        public static DataTable GetSitePrimary_1(string param)
-        {
-
-
-            StringBuilder strSql = new StringBuilder();
-
-            strSql.Append("SELECT ");
-            strSql.Append("max(Cancer_type) Cancer_type ");
-            strSql.Append(" FROM [HUBASE].[dbo].[CancerModel] where Isdelete = 'N' and sample_name in (" + param + ")");
-            strSql.Append(" group by Cancer_type");
-            DataSet ds1 = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString()), ds1, "table");
-            return ds1.Tables[0];
-        }
         //copbynumber_cellline_tree in All
         public static DataTable GetTreeCellline(string pid)
         {
             StringBuilder strSql = new StringBuilder();
             strSql.Append("select CancerModel_Id,sample_name,Cancer_type ");
-            strSql.Append("where Cancer_type = '{0}' and Isdelete = 'N' ");
+            strSql.Append("where Cancer_type = @pid and Isdelete = 'N' ");
             DataSet ds1 = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString(), pid), ds1, "table");
+            DbHelperSQL.Fill(strSql.ToString(), ds1, "table", new SqlParameter("@pid", (object)pid ?? DBNull.Value));
             return ds1.Tables[0];
         }
 
@@ -420,26 +448,6 @@ namespace Crownbio.BLL
             DbHelperSQL.Fill(String.Format(strSql.ToString()), ds1, "table");
             return ds1.Tables[0];
         }
-        public static DataTable GetGeneExpress_GetCellline_tree2(string SOCname)
-        {
-            StringBuilder strSql = new StringBuilder();
-            strSql.Append("select CancerModel_Id,sample_name,Cancer_type from CancerModel ");
-            strSql.Append(" where Isdelete = 'N' and sample_name in (" + SOCname + ")");
-            DataSet ds1 = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString()), ds1, "table");
-            return ds1.Tables[0];
-        }
-        public static DataTable GetGeneExpress_GetCellline_tree_1(string pid, string SOCname)
-        {
-            StringBuilder strSql = new StringBuilder();
-
-            strSql.Append("select CancerModel_Id,sample_name,Cancer_type from CancerModel ");
-            strSql.Append("where Isdelete = 'N' and  Cancer_type = '" + pid + "' ");
-            strSql.Append(" and sample_name in (" + SOCname + ")");
-            DataSet ds1 = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString()), ds1, "table");
-            return ds1.Tables[0];
-        }
         /// <summary>
         /// GeneExpress_GetCellline_tree in CBIS
         /// </summary>
@@ -526,9 +534,9 @@ namespace Crownbio.BLL
         public static bool IsNotInMouseModel(string cellline)
         {
             StringBuilder strSql = new StringBuilder();
-            strSql.Append("SELECT CCLE_name from XenoSelect where cell_line = '{0}'");
+            strSql.Append("SELECT CCLE_name from XenoSelect where cell_line = @cellline");
             DataSet ds1 = new DataSet();
-            DbHelperSQL.Fill(String.Format(strSql.ToString(), cellline), ds1, "table");
+            DbHelperSQL.Fill(strSql.ToString(), ds1, "table", new SqlParameter("@cellline", (object)cellline ?? DBNull.Value));
             if (ds1.Tables[0].Rows.Count > 0)
             {
                 if (ds1.Tables[0].Rows[0][0].ToString() != "mouse_cell")

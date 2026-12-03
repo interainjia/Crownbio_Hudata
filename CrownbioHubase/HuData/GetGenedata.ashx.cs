@@ -230,7 +230,7 @@ namespace PDXmodelBase.HuData
             ParamCollection paralist = new ParamCollection();
             if (key != "")
             {
-                paralist.Clause += PIGGYBACKED.PIGGYBACKED_BY_FIELD + " like '" + key + "%'";
+                paralist.Clause += PIGGYBACKED.PIGGYBACKED_BY_FIELD + " like " + paralist.AddParam(key + "%");
             }
 
             BaseList data = bll.Select(paralist, typeof(PIGGYBACKED));
@@ -245,10 +245,10 @@ namespace PDXmodelBase.HuData
             string ParentProject = context.Request["ParentProject"] ?? "";
             string requestID = context.Request["requestID"] ?? "";
             ParamCollection paralist = new ParamCollection();
-            paralist.Clause = REQUEST.PARENT_PROJECT_FIELD + " = '" + ParentProject + "' and " + REQUEST.REQUEST_ID_FIELD + " <> '" + requestID + "'";
+            paralist.Clause = REQUEST.PARENT_PROJECT_FIELD + " = " + paralist.AddParam(ParentProject) + " and " + REQUEST.REQUEST_ID_FIELD + " <> " + paralist.AddParam(requestID);
             if (key != "")
             {
-                paralist.Clause += " and " + REQUEST.PROJECT_NUMBER_FIELD + " like '" + key + "%'";
+                paralist.Clause += " and " + REQUEST.PROJECT_NUMBER_FIELD + " like " + paralist.AddParam(key + "%");
             }
             if (ParentProject != "")
             {
@@ -298,7 +298,7 @@ namespace PDXmodelBase.HuData
             resultStr += "{";
             resultStr += string.Format("\"id\": \"\", \"text\": \"{0}\", \"state\": \"open\"", "Select All");
             ParamCollection paralist = new ParamCollection();
-            paralist.Clause = PROJECT_MONITOR.PROJECT_NUMBER_FIELD + "='" + Project + "'";
+            paralist.Clause = PROJECT_MONITOR.PROJECT_NUMBER_FIELD + "=" + paralist.AddParam(Project);
             BaseList data = bll.Select(paralist,  PROJECT_MONITOR.MODEL_ID_FIELD, typeof(PROJECT_MONITOR));
 
 
@@ -360,7 +360,7 @@ namespace PDXmodelBase.HuData
             if (cancertype != "" && cancertype != " ")
             {
                 column = PDXMODEL_INFO.CANCER_TYPE_FIELD;
-                Clause += string.Format("AND ({0}.{1} = '{2}')", PDXMODEL_INFO.TABLE_NAME, column, cancertype);
+                Clause += string.Format("AND ({0}.{1} = {2})", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddParam(cancertype));
             }
 
             string ids = "";
@@ -369,12 +369,9 @@ namespace PDXmodelBase.HuData
             }
             else
             {
-                foreach (string id in subtype)
-                {
-                    ids += "'" + id + "',";
-                }   
+                ids = paraList.AddInParams(subtype);
                 column = PDXMODEL_INFO.SUBTYPE1_FIELD;
-                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids);
             }
             string ids2 = "";
             if (subtype2[0] == "")//为选择或者全选
@@ -382,17 +379,14 @@ namespace PDXmodelBase.HuData
             }
             else
             {
-                foreach (string id in subtype2)
-                {
-                    ids2 += "'" + id + "',";
-                }
+                ids2 = paraList.AddInParams(subtype2);
                 column = PDXMODEL_INFO.SUBTYPE2_FIELD;
-                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids2.TrimEnd(','));
+                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids2);
             }
             if (key != "")
             {
                 column = PDXMODEL_INFO.MODEL_ID_FIELD;
-                Clause += string.Format("AND ({0}.{1} like '{2}')", PDXMODEL_INFO.TABLE_NAME, column, "%" + key + "%");
+                Clause += string.Format("AND ({0}.{1} like {2})", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddLikeParam(key));
             }
             if (Clause.Length > 3)
             {
@@ -522,7 +516,7 @@ namespace PDXmodelBase.HuData
             string id = context.Request["id"] ?? "";
 
             ParamCollection query = new ParamCollection();
-            query.Clause = LOCATION.AID_FIELD + " = '" + id + "'";
+            query.Clause = LOCATION.AID_FIELD + " = " + query.AddParam(id);
             BaseList Ldata = bll.Select(query, typeof(LOCATION));
             ArrayList wells = new ArrayList();
             if (Ldata.Count > 0)
@@ -542,7 +536,7 @@ namespace PDXmodelBase.HuData
 
 
             ParamCollection query1 = new ParamCollection();
-            query1.Clause = SPECIMEN_STOCK.LOCATION_ID_FIELD + " = '" + id.Split(';')[0] + "'";
+            query1.Clause = SPECIMEN_STOCK.LOCATION_ID_FIELD + " = " + query1.AddParam(id.Split(';')[0]);
             BaseList data = bll.Select(query1, typeof(SPECIMEN_STOCK));
             ArrayList have_wells = new ArrayList();
             foreach (SPECIMEN_STOCK well in data)
@@ -821,7 +815,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = ANIMAL_TREE.MODEL_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}')", ANIMAL_TREE.TABLE_NAME, column, model_id);
+            Clause += string.Format("AND ({0}.{1} = {2})", ANIMAL_TREE.TABLE_NAME, column, paraList.AddParam(model_id));
 
             if (Clause.Length > 3)
             {
@@ -837,15 +831,16 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             if (model_id != "")
             {
-                Clause += " (Model_ID LIKE '%" + model_id + "%' and Rn='' and P_ID ='0')";
+                string modelIdLike = paraList.AddLikeParam(model_id);
+                Clause += " (Model_ID LIKE " + modelIdLike + " and Rn='' and P_ID ='0')";
 
-                Clause += " or (Model_ID LIKE '%" + model_id + "%' ";
+                Clause += " or (Model_ID LIKE " + modelIdLike + " ";
                 if (Rn != "")
                 {
-                    Clause += " and Rn='" + Rn + "' ";
+                    Clause += " and Rn=" + paraList.AddParam(Rn) + " ";
                     if (Pn != "")
                     {
-                        Clause += " and (Pn ='" + Pn + "' or Pn=''))";
+                        Clause += " and (Pn =" + paraList.AddParam(Pn) + " or Pn=''))";
                     }
                     else {
                         Clause += ")";
@@ -866,7 +861,7 @@ namespace PDXmodelBase.HuData
             string column = "";
 
             column = ANIMAL_TREE.P_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}')", ANIMAL_TREE.TABLE_NAME, column, aid);
+            Clause += string.Format("AND ({0}.{1} = {2})", ANIMAL_TREE.TABLE_NAME, column, paraList.AddParam(aid));
             if (Clause.Length > 3)
             {
                 Clause = Clause.Substring(3, Clause.Length - 3);
@@ -882,7 +877,7 @@ namespace PDXmodelBase.HuData
             string column = "";
 
             column = LOCATION.P_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}')", LOCATION.TABLE_NAME, column, aid);
+            Clause += string.Format("AND ({0}.{1} = {2})", LOCATION.TABLE_NAME, column, paraList.AddParam(aid));
             if (Clause.Length > 3)
             {
                 Clause = Clause.Substring(3, Clause.Length - 3);

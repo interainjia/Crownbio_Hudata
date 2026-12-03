@@ -1,4 +1,28 @@
-﻿# 2026.11.20
+﻿# 2026.12.02
+
+## 安全加固：SQL 参数化、上传接口加固、统一登录校验、删除旧页面、WebShell 扫描与发布复查
+
+详见 `Deploy/Security/SECURITY-HARDENING.md`。
+
+- **统一登录校验**（`Global.asax.cs` `Application_PostAcquireRequestState`）：原来所有 .ashx（importDB 上传、Getdatagrid、Person、GetGenedata、ProjectConsultingApi、UserFunction、GetHighCharts）都不校验登录，可匿名调用（读数据、删数据、上传文件）；.aspx 只在首次加载时校验，回发事件不校验。现在除 Login / Register / Forget / userLogin.ashx / Logout1.ashx / Error / ErrorMsg 外，未登录访问 .ashx 返回 401，访问 .aspx 跳转登录超时页；`/actionapi/*` 仍用 X-API-Key
+- **上传**（新增 `CommonClass/SafeUpload.cs`）：只允许 .xls/.xlsx/.csv，校验文件头（xlsx=ZIP、xls=OLE2、csv 为文本且不含 ASP.NET 脚本），最大 50MB；保存到网站目录外（appSettings `UploadRoot`，默认网站同级 `HudataUploads`），文件名由服务器生成（时间戳+GUID），不使用客户端文件名，杜绝目录穿越。原 `UploadUser/tempFile` 直接用客户端文件名保存在网站目录内，可上传 .aspx。importDB、ProjectConsultingApi、HudataController 全部改用此方法
+- `HudataController`：`updateInfo`、`doTran`、`requestEmail*`、`Note_EmailBody*` 加 `[NonAction]`（原为 public 方法，被 Web API 暴露为 `/actionapi/Hudata/updateInfo` 等，可匿名上传文件）
+- **SQL 注入**（新增 `Common/SqlSafe.cs`）：
+  - 走 DAL（bll.Select/GetCount/Delete…）的条件改为参数（`AddParam` / `AddLikeParam` / `AddInParams`）
+  - 交给 `GetdgXxx` 存储过程 `exec(@str)` 的条件，值改为安全字面量（`SqlSafe.Str/Like/Int/Date`，单引号加倍、去除可被 best-fit 转成单引号的 Unicode 字符）
+  - MuPrime 高级搜索的列名、运算符改为白名单；Getdatagrid 的 sort/order 只接受列名与 asc/desc；DAL `getSortClause` 拒绝非“列名 [ASC|DESC]”的排序
+  - `ojbReportRule.GetGrid/GetTotle`：对内部拼接参数的 6 个存储过程（GetAnimalStatus、getProjectBooking 等）的参数做转义（原来 `x' or 1=1 --` 可返回全部数据）
+  - BLL：SeqNoRule、ojbRuleHuData（getCountBankBox、GetCancerTypeTree_ModelID、getCancerType_Abbr、DelCheck_SpecimenStocks、CheckIsAdmin）、ojbReportRule（ImportRole、GetTreeCellline、IsNotInMouseModel）、ObjectBLL.DeleteMasterDetail、SysFunctionDAL 改为参数化；删除无调用方、直接拼接 IN 列表的 GetSitePrimary_1、GetGeneExpress_GetCellline_tree2/_tree_1
+  - DataTable.Select / RowFilter 中的用户值转义单引号
+  - Logout1：原条件缺少引号导致注销时间从未写入，参数化后可正常记录
+- **删除旧页面/测试页面**：WebForm1/2/3（WebForm3 可匿名触发更新 PDXMODEL_INFO）、AnimalTree2、CDXModel、ImportAnimalInfo、Request（已由 Request2 取代）及对应 js；uploadify/uploadifive 自带的 PHP 示例上传脚本；Person.ashx 的 `deleteSpecimenStocks2`（批量删除写死库位全部库存，按钮早已注释）
+- **发布**：`FolderProfile.pubxml` `DeleteExistingFiles` 改为 true（原来已删除的文件、混入发布目录的后门会随发布被带回）；gzip.exe 不再作为网站内容发布
+- 新增 `Deploy/Security/`：`Scan-WebShell.ps1`（WebShell 特征、禁止的脚本类型、上传目录中的可执行文件、基线比对）、`Verify-Deployment.ps1`（发布后复查）、`DB-Hardening.sql`（低权限账号、禁用 sa、关闭 xp_cmdshell/OLE/CLR/外部脚本/Ad Hoc）、`DB-Audit.sql`（定期检查 sysadmin、新登录名等）
+- **部署注意**：服务器 Web.config 须按 SECURITY-HARDENING.md 第 2 节修改（关闭 debug、customErrors、httpErrors、目录浏览、trace，上传目录只读，配置 UploadRoot 并给应用池账号该目录修改权限）
+
+---
+
+# 2026.11.20
 
 ## 恢复账号 + 密码登录、用户注册、找回密码（与 Sign In With Azure 并存）
 

@@ -43,8 +43,8 @@ namespace PDXmodelBase.HuData
             //login_LOG
             SYS_USER user = CacheHelper.getCurrentUser();
             ParamCollection pl = new ParamCollection();
-            pl.Clause += " LOGIN_TIME = " + user.LoginTime.ToString();
-            pl.Clause += " and USER_CODE = " + user.USER_CODE;
+            pl.Clause += " LOGIN_TIME = " + pl.AddParam(user.LoginTime);
+            pl.Clause += " and USER_CODE = " + pl.AddParam(user.USER_CODE);
             BaseList data = bll.Select(pl, typeof(SYS_USER_LOG));
             if (data.Count>0)
             {

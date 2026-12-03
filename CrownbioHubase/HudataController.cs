@@ -373,6 +373,7 @@ namespace PDXmodelBase
         /// </summary>
         /// <param name="str"></param>
         /// <returns></returns>
+        [NonAction]
         public string doTran(string str)
         {
             str = str.Replace("\n", "\\r\\n");
@@ -389,6 +390,7 @@ namespace PDXmodelBase
             return result;
         }
 
+        [NonAction]
         public string requestEmailtitle(string body)
         {
             StringBuilder Body = new StringBuilder();
@@ -403,6 +405,7 @@ namespace PDXmodelBase
             return Body.ToString();
         }
 
+        [NonAction]
         public string requestEmailgrid(string a, string b, string c, string d, string e, string f, string g, string h)
         {
             c = c == "" ? "&nbsp;" : c;
@@ -1132,6 +1135,7 @@ namespace PDXmodelBase
             return json;
         }
 
+        [NonAction]
         public string Note_EmailBody1(DataTable data, string key)
         {
             StringBuilder Body = new StringBuilder();
@@ -1159,6 +1163,7 @@ namespace PDXmodelBase
             return Body.ToString();
         }
 
+        [NonAction]
         public string Note_EmailBody2(DataTable data, string key)
         {
             StringBuilder Body = new StringBuilder();
@@ -1186,39 +1191,16 @@ namespace PDXmodelBase
             return Body.ToString();
         }
 
+        /// <summary>
+        /// 保存上传文件（白名单 xls/xlsx/csv、校验文件头，存到网站目录外）；为兼容原逻辑仍以 .csv 扩展名保存。
+        /// [NonAction]：原为 public 方法，会被 Web API 当作 /actionapi/Hudata/updateInfo 暴露，可匿名上传文件
+        /// </summary>
+        [NonAction]
         public string updateInfo()
         {
             var Request = HttpContext.Current.Request;
-        
             HttpPostedFile oFile = Request.Files[0];//获取上传的文件
-         
-            Stream fs = oFile.InputStream;
-
-            byte[] by = new byte[oFile.InputStream.Length];//分块读取
-
-            string folderPath = HttpContext.Current.Server.MapPath("~/UploadUser/");
-            string filePath = folderPath + DateTime.Now.ToString("yyyyMMddhhmmssfff") + ".csv";
-            if (!Directory.Exists(folderPath))
-            {
-                Directory.CreateDirectory(folderPath);
-            }
-
-            FileStream fStream = new FileStream(filePath, FileMode.Create);
-            int osize = fs.Read(by, 0, by.Length);
-
-            while (osize > 0)
-            {
-                if (osize > 0)
-                {
-                    fStream.Write(by, 0, osize);
-                }
-                osize = fs.Read(by, 0, by.Length);
-            }
-            fStream.Close();
-            fStream.Dispose();
-
-            return filePath;
-
+            return SafeUpload.SaveSpreadsheet(oFile, "UploadUser", ".csv");
         }
 
         [HttpGet]

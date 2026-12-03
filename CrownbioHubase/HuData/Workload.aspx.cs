@@ -83,7 +83,7 @@ namespace PDXmodelBase.HuData
                 if (ProbeSet != "")
                 {
                     ParamCollection paralist = new ParamCollection();
-                    paralist.Clause = cbxDep + "='" + ProbeSet + "'";
+                    paralist.Clause = SqlSafe.Identifier(cbxDep) + "=" + paralist.AddParam(ProbeSet);
                     List<PROJECT_MONITOR> workdata = bll.Select(paralist, typeof(PROJECT_MONITOR)).ConvertAll<PROJECT_MONITOR>(PROJECT_MONITOR.Convert);
                     if (workdata.Count > 0)
                     {
@@ -525,7 +525,7 @@ namespace PDXmodelBase.HuData
 
 
                 ParamCollection paraList2 = new ParamCollection();
-                paraList2.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "='" + dr.PROJECT_MONITOR_ID + "'";
+                paraList2.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "=" + paraList2.AddParam(dr.PROJECT_MONITOR_ID);
                 BaseList dataGroup = bll.Select(paraList2, typeof(PROJECT_MONITOR_STUDY_DESIGN));
                 double mice_number = 0;
                 if (dataGroup.Count > 0)

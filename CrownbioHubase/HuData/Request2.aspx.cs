@@ -206,7 +206,7 @@ namespace PDXmodelBase.HuData
                     {
                         if (a != "")
                         {
-                            ids += "'" + a + "',";
+                            ids += "'" + a.Replace("'", "''") + "',";
                         }
                     }
                     DataTable newdt = new DataTable();
@@ -351,7 +351,7 @@ namespace PDXmodelBase.HuData
                 {
                     if (a != "")
                     {
-                        ids += "'" + a + "',";
+                        ids += "'" + a.Replace("'", "''") + "',";
                     }
                 }
                 DataTable newdt = new DataTable();

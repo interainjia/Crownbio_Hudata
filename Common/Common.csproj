@@ -81,6 +81,7 @@
     <Compile Include="KSN.Web.Mail.cs" />
     <Compile Include="MathHelper.cs" />
     <Compile Include="ParamData.cs" />
+    <Compile Include="SqlSafe.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SoapExceptionEngine.cs" />
     <Compile Include="StatusCollection.cs" />

@@ -93,17 +93,17 @@ namespace PDXmodelBase.HuData
         public void ShowModelData(string aid)
         {
             ParamCollection paramlist = new ParamCollection();
-            paramlist.Clause = ANIMAL_TREE.AID_FIELD + "='" + aid + "'";
+            paramlist.Clause = ANIMAL_TREE.AID_FIELD + "=" + paramlist.AddParam(aid);
             BaseList data = bll.Select(paramlist, typeof(ANIMAL_TREE));
             StringBuilder sb = new StringBuilder();
             if (data.Count > 0)
             {
                 ANIMAL_TREE row = (ANIMAL_TREE)data[0];
                 ParamCollection pl = new ParamCollection();
-                pl.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + "='" + row.MODEL_ID + "'";
-                pl.Clause += " and " + ANIMAL_INFO_LOGS.RN_FIELD + "='R" + row.RN + "'";
-                pl.Clause += " and " + ANIMAL_INFO_LOGS.PN_FIELD + "='P" + row.PN + "'";
-                pl.Clause += " and " + ANIMAL_INFO_LOGS.LOCATION_OF_LIVE_ANIMAL_FIELD + "='" + row.LOCATION + "'";
+                pl.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + "=" + pl.AddParam(row.MODEL_ID);
+                pl.Clause += " and " + ANIMAL_INFO_LOGS.RN_FIELD + "=" + pl.AddParam("R" + row.RN);
+                pl.Clause += " and " + ANIMAL_INFO_LOGS.PN_FIELD + "=" + pl.AddParam("P" + row.PN);
+                pl.Clause += " and " + ANIMAL_INFO_LOGS.LOCATION_OF_LIVE_ANIMAL_FIELD + "=" + pl.AddParam(row.LOCATION);
 
                 BaseList data2 = bll.Select(pl, typeof(ANIMAL_INFO_LOGS));
                 if (data2.Count > 0)
@@ -283,7 +283,7 @@ namespace PDXmodelBase.HuData
                     if (!tempMID.Contains(lists[0].ToString()))
                     {
                         ParamCollection paralist = new ParamCollection();
-                        paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "='" + lists[0].ToString() + "'";
+                        paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "=" + paralist.AddParam(lists[0].ToString());
                         alltree = bll.Select(paralist, typeof(ANIMAL_TREE));
                         tempMID.Add(lists[0].ToString());
                         alltreeData = alltree.ConvertAll<ANIMAL_TREE>(ANIMAL_TREE.Convert);
@@ -291,7 +291,7 @@ namespace PDXmodelBase.HuData
                     else
                     {
                         ParamCollection paralist = new ParamCollection();
-                        paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "='" + lists[0].ToString() + "'";
+                        paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "=" + paralist.AddParam(lists[0].ToString());
                         alltree = bll.Select(paralist, typeof(ANIMAL_TREE));
 
                         List<ANIMAL_TREE> addData = importData2.ConvertAll<ANIMAL_TREE>(ANIMAL_TREE.Convert).FindAll(delegate(ANIMAL_TREE perm) { return perm.MODEL_ID == lists[0].ToString(); });

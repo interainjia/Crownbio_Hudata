@@ -2505,9 +2505,14 @@ namespace Crownbio.DAL
                     sortSQL.Append(_tableAliasName + "." + _RecordIDFieldName);
                 }
             }
-            else
+            else if (SqlSafe.IsSafeSortClause(sort))
             {
                 sortSQL.Append(sort);
+            }
+            else
+            {
+                // 排序字段可能来自请求参数，只允许“列名 [ASC|DESC], ...”，否则拒绝执行，防止 ORDER BY 注入
+                throw new ArgumentException("Invalid sort clause.");
             }
             sortSQL.Append("    ");
             return sortSQL.ToString();

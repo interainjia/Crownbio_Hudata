@@ -53,6 +53,67 @@ namespace PDXmodelBase
             HttpContext.Current.SetSessionStateBehavior(SessionStateBehavior.Required);
         }
 
+        /// <summary>
+        /// 无需登录即可访问的页面/处理程序（登录、注册、找回密码、注销、错误页）。
+        /// 其余 .aspx / .ashx / .asmx 一律要求已登录（Session 中有 HudataUserInfo）。
+        /// /actionapi/* （Web API）不经过此处校验，由 HudataController 的 X-API-Key 校验。
+        /// </summary>
+        private static readonly HashSet<string> AnonymousPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "~/HuData/Login.aspx",
+            "~/HuData/Register.aspx",
+            "~/HuData/Forget.aspx",
+            "~/HuData/userLogin.ashx",
+            "~/HuData/Logout1.ashx",
+            "~/Error.aspx",
+            "~/ErrorMsg.aspx",
+        };
+
+        private static readonly HashSet<string> GuardedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ".aspx", ".ashx", ".asmx", ".svc", ".asp", ".cshtml", ".vbhtml", ".soap", ".rem",
+        };
+
+        /// <summary>
+        /// 统一登录校验：原来各 .ashx（importDB 上传、Getdatagrid、Person 等）均未校验登录，可被匿名调用；
+        /// 各 .aspx 只在首次加载（!IsPostBack）时校验，回发事件未校验。
+        /// </summary>
+        protected void Application_PostAcquireRequestState(object sender, EventArgs e)
+        {
+            HttpContext context = HttpContext.Current;
+            if (context == null)
+            {
+                return;
+            }
+            string path = context.Request.AppRelativeCurrentExecutionFilePath ?? "";
+            string ext = System.IO.Path.GetExtension(path);
+            if (!GuardedExtensions.Contains(ext) || AnonymousPaths.Contains(path))
+            {
+                return;
+            }
+
+            Crownbio.Model.SYS_USER user = context.Session == null ? null : context.Session["HudataUserInfo"] as Crownbio.Model.SYS_USER;
+            if (user != null && user.IS_Login)
+            {
+                return;
+            }
+
+            context.Response.Clear();
+            if (ext.Equals(".aspx", StringComparison.OrdinalIgnoreCase))
+            {
+                // 页面通常在 iframe（tab）中打开，与各页面原有处理一致：整页跳转到登录超时提示页
+                context.Response.ContentType = "text/html";
+                context.Response.Write("<script type='text/javascript'>top.location.href='" + VirtualPathUtility.ToAbsolute("~/ErrorMsg.aspx") + "?LoginType=1';</script>");
+            }
+            else
+            {
+                context.Response.StatusCode = 401;
+                context.Response.ContentType = "text/plain";
+                context.Response.Write("Your session has expired. Please log in again.");
+            }
+            context.ApplicationInstance.CompleteRequest();
+        }
+
         protected void Session_Start(object sender, EventArgs e)
         {
          

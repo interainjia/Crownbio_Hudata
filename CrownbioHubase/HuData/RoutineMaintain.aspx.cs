@@ -93,11 +93,11 @@ namespace PDXmodelBase.HuData
                 string end = Request["S_EndData"].ToString();
                 string DOI = ROUTINEMAINTAIN.DATE_OF_PASSAGE_INOCULATION_FIELD;
                 string DOT = ROUTINEMAINTAIN.DATE_OF_PASSAGE_TERMINATION_FIELD;
-                Clause += string.Format("AND '{2}' <= '{3}' and  ( ({0}.{1} > '{2}' and {0}.{1} <= '{3}' and ({0}.{4} <= '{3}' or {0}.{4} = '0001-01-01' or {0}.{4} is null) )", ROUTINEMAINTAIN.TABLE_NAME, DOI, start, end, DOT);
-                Clause += string.Format(" or ({0}.{4} >= '{2}' and {0}.{4} < '{3}' and {0}.{1} < '{2}')", ROUTINEMAINTAIN.TABLE_NAME, DOI, start, end, DOT);
+                Clause += string.Format("AND {2} <= {3} and  ( ({0}.{1} > {2} and {0}.{1} <= {3} and ({0}.{4} <= {3} or {0}.{4} = '0001-01-01' or {0}.{4} is null) )", ROUTINEMAINTAIN.TABLE_NAME, DOI, SqlSafe.Str(start), SqlSafe.Str(end), DOT);
+                Clause += string.Format(" or ({0}.{4} >= {2} and {0}.{4} < {3} and {0}.{1} < {2})", ROUTINEMAINTAIN.TABLE_NAME, DOI, SqlSafe.Str(start), SqlSafe.Str(end), DOT);
                 //Clause += string.Format(" or ({0}.{4} > '{3}' and {0}.{1} < '{2}' )", ROUTINEMAINTAIN.TABLE_NAME, DOI, start, end, DOT);
-                Clause += string.Format(" or (({0}.{4} = '0001-01-01' or {0}.{4} is null) and {0}.{1} < '{2}' )", ROUTINEMAINTAIN.TABLE_NAME, DOI, start, end, DOT);
-                Clause += string.Format(" or ({0}.{1} > '{2}' and {0}.{1} < '{3}' and {0}.{4} > '{2}' and {0}.{4} < '{3}' ))", ROUTINEMAINTAIN.TABLE_NAME, DOI, start, end, DOT);
+                Clause += string.Format(" or (({0}.{4} = '0001-01-01' or {0}.{4} is null) and {0}.{1} < {2} )", ROUTINEMAINTAIN.TABLE_NAME, DOI, SqlSafe.Str(start), SqlSafe.Str(end), DOT);
+                Clause += string.Format(" or ({0}.{1} > {2} and {0}.{1} < {3} and {0}.{4} > {2} and {0}.{4} < {3} ))", ROUTINEMAINTAIN.TABLE_NAME, DOI, SqlSafe.Str(start), SqlSafe.Str(end), DOT);
             }
 
 

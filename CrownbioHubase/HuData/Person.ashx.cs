@@ -265,9 +265,8 @@ namespace PDXmodelBase.HuData
                 case "deleteSpecimenStocks":
                     deleteSpecimenStocks(context);
                     break;
-                case "deleteSpecimenStocks2":
-                    deleteSpecimenStocks2(context);
-                    break;
+                // deleteSpecimenStocks2 已停用：一次性维护接口，会批量删除写死库位
+                // "CrownBio:PDX-TC:Freezer03:Rack07" 下的全部库存，页面按钮早已注释，但接口仍可被直接调用
 
                 #endregion
 
@@ -550,7 +549,7 @@ namespace PDXmodelBase.HuData
                     DataTable dt = (DataTable)context.Session["temp_Withdraw"];
 
                     string checks = context.Request["id"];
-                    DataRow[] rows = dt.Select("Specimen_Stock_ID in (" + checks + ")");
+                    DataRow[] rows = dt.Select("Specimen_Stock_ID in (" + BuildRowFilterInList(checks) + ")");
                     DataTable importData = dt.Clone();
                     for (int i = 0; i < rows.Length; i++)
                     {
@@ -638,7 +637,7 @@ namespace PDXmodelBase.HuData
                     DataTable dt = (DataTable)context.Session["temp_tissue"];
 
                     string checks = context.Request["id"];
-                    DataRow[] rows = dt.Select("Specimen_Stock_ID in (" + checks + ")");
+                    DataRow[] rows = dt.Select("Specimen_Stock_ID in (" + BuildRowFilterInList(checks) + ")");
                     DataTable importData = dt.Clone();
                     for (int i = 0; i < rows.Length; i++)
                     {
@@ -672,7 +671,7 @@ namespace PDXmodelBase.HuData
                         {
                             string location_id = row.Location_ID;
                             ParamCollection pl = new ParamCollection();
-                            pl.Clause += " AID like '" + location_id + "%'";
+                            pl.Clause += " AID like " + pl.AddParam(location_id + "%");
                             BaseList editData = bll.Select(pl,typeof(LOCATION));
                             if (editData.Count == 1)
                             {
@@ -737,13 +736,32 @@ namespace PDXmodelBase.HuData
         }
 
 
+        /// <summary>
+        /// 把客户端传来的逗号分隔 ID（可能带单引号）转换为 DataTable.Select 可用的安全字符串列表 'a','b'
+        /// </summary>
+        private static string BuildRowFilterInList(string checks)
+        {
+            List<string> items = new List<string>();
+            foreach (string part in (checks ?? "").Split(','))
+            {
+                string v = part.Trim();
+                if (v.Length >= 2 && v.StartsWith("'") && v.EndsWith("'"))
+                {
+                    v = v.Substring(1, v.Length - 2);
+                }
+                if (v.Length == 0) continue;
+                items.Add("'" + v.Replace("'", "''") + "'");
+            }
+            return items.Count == 0 ? "''" : string.Join(",", items.ToArray());
+        }
+
         #region 递归查询
         private void countLocation(string P_ID, List<LOCATION> lData)
         {
             List<LOCATION> allChilds = new List<LOCATION>();
 
             ParamCollection pl = new ParamCollection();
-            pl.Clause += " AID = '" + P_ID + "'";
+            pl.Clause += " AID = " + pl.AddParam(P_ID);
             BaseList editData = bll.Select(pl, typeof(LOCATION));
             if (editData.Count == 1)
             {
@@ -1524,7 +1542,7 @@ namespace PDXmodelBase.HuData
                 if (toRow.PROJECT_MONITOR_ID.ToString() != Monitor_id)
                 {
                     ParamCollection paralist = new ParamCollection();
-                    paralist.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "='" + toRow.PROJECT_MONITOR_ID + "'";
+                    paralist.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "=" + paralist.AddParam(toRow.PROJECT_MONITOR_ID);
                     BaseList todata = bll.Select(paralist, typeof(PROJECT_MONITOR_STUDY_DESIGN));
                     foreach (PROJECT_MONITOR_STUDY_DESIGN del in todata)
                     {
@@ -1900,7 +1918,7 @@ namespace PDXmodelBase.HuData
                 string Subject = string.Format("New HuData Animal booking!");
                 string title = "<span style=\"color: Red\">The animal " + hfAnimal_Number +" in "+ book_MODEL_ID + " has been booked!</span></br>" + requestEmailtitle(body);
                 ParamCollection pl = new ParamCollection();
-                pl.Clause = " USER_NAME ='" + row.SD + "' or USER_NAME ='" + row.LEADING_SD + "'";
+                pl.Clause = " USER_NAME =" + pl.AddParam(row.SD ?? "") + " or USER_NAME =" + pl.AddParam(row.LEADING_SD ?? "");
                 BaseList userlist = bll.Select(pl, typeof(SYS_USER));
                 foreach(SYS_USER user in userlist)
                 {
@@ -2312,7 +2330,7 @@ namespace PDXmodelBase.HuData
                     msg = SendEmail.SendMail_SMTP("html", Subject, title, toMails2, "Send successfully.");
 
                     ParamCollection pl = new ParamCollection();
-                    pl.Clause = " USER_NAME ='" + row.SD + "' or USER_NAME ='" + row.LEADING_SD + "'";
+                    pl.Clause = " USER_NAME =" + pl.AddParam(row.SD ?? "") + " or USER_NAME =" + pl.AddParam(row.LEADING_SD ?? "");
                     BaseList userlist = bll.Select(pl, typeof(SYS_USER));
                     foreach (SYS_USER user in userlist)
                     {
@@ -2479,7 +2497,7 @@ namespace PDXmodelBase.HuData
                 foreach (PROJECT_MONITOR_ADD newRow in newData)
                 {
                     ParamCollection paraList = new ParamCollection();
-                    paraList.Clause = PROJECT_MONITOR.PROJECT_MONITOR_ID_FIELD + "='" + newRow.PROJECT_MONITOR_ADD_ID + "'";
+                    paraList.Clause = PROJECT_MONITOR.PROJECT_MONITOR_ID_FIELD + "=" + paraList.AddParam(newRow.PROJECT_MONITOR_ADD_ID);
                     BaseList data = bll.Select(paraList, typeof(PROJECT_MONITOR));
                     if (data.Count > 0)
                     {
@@ -2633,7 +2651,7 @@ namespace PDXmodelBase.HuData
                         row.TUMOR_MONITOR_SCHEDULE = context.Request["txtTumor_Monitor_Schedule"] ?? "";
                         row.TUMOR_MONITOR_SCHEDULE2 = context.Request["txtTumor_Monitor_Schedule2"] ?? "";
                         ParamCollection paralist = new ParamCollection();
-                        paralist.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "='" + row.PROJECT_MONITOR_ID + "'";
+                        paralist.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "=" + paralist.AddParam(row.PROJECT_MONITOR_ID);
                         BaseList arms = bll.Select(paralist, typeof(PROJECT_MONITOR_STUDY_DESIGN));
                         row.ARMS = arms.Count;
 
@@ -2844,16 +2862,16 @@ namespace PDXmodelBase.HuData
             foreach (string a in aa)
             {
                 ParamCollection pl = new ParamCollection();
-                pl.Clause += SPECIMEN_STOCK.LOCATION_ID_FIELD + " like '" + a + "%'";
+                pl.Clause += SPECIMEN_STOCK.LOCATION_ID_FIELD + " like " + pl.AddParam(a + "%");
                 BaseList all = bll.Select(pl, typeof(SPECIMEN_STOCK));
 
-                string ids = "";
+                List<string> ids = new List<string>();
                 foreach (SPECIMEN_STOCK id in all)
                 {
-                    ids += "'" + id.SPECIMEN_STOCK_ID + "',";
+                    ids.Add(id.SPECIMEN_STOCK_ID.ToString());
                 }
                 ParamCollection paraList = new ParamCollection();
-                paraList.Clause += string.Format(" ({0}.{1} in ({2}) )", SPECIMEN_STOCK.TABLE_NAME, SPECIMEN_STOCK.SPECIMEN_STOCK_ID_FIELD, ids.TrimEnd(','));
+                paraList.Clause += string.Format(" ({0}.{1} in ({2}) )", SPECIMEN_STOCK.TABLE_NAME, SPECIMEN_STOCK.SPECIMEN_STOCK_ID_FIELD, paraList.AddInParams(ids));
 
                 BaseList data = bll.Select(paraList, typeof(SPECIMEN_STOCK));
                 foreach (SPECIMEN_STOCK row in data)
@@ -2863,7 +2881,7 @@ namespace PDXmodelBase.HuData
                     #region
                     BaseList updateData = new BaseList();
                     ParamCollection query1 = new ParamCollection();
-                    query1.Clause = LOCATION.AID_FIELD + " like '" + row.LOCATION_ID + "%'";
+                    query1.Clause = LOCATION.AID_FIELD + " like " + query1.AddParam(row.LOCATION_ID + "%");
                     BaseList modfydata = bll.Select(query1, typeof(LOCATION));
                     if (modfydata.Count > 0)
                     {
@@ -2904,7 +2922,7 @@ namespace PDXmodelBase.HuData
                 #region
                 BaseList updateData = new BaseList();
                 ParamCollection query1 = new ParamCollection();
-                query1.Clause = LOCATION.AID_FIELD + " like '" + row.LOCATION_ID + "%'";
+                query1.Clause = LOCATION.AID_FIELD + " like " + query1.AddParam(row.LOCATION_ID + "%");
                 BaseList modfydata = bll.Select(query1, typeof(LOCATION));
                 if (modfydata.Count > 0)
                 {
@@ -2933,7 +2951,7 @@ namespace PDXmodelBase.HuData
             {
                 string id = pid[1];
                 ParamCollection query1 = new ParamCollection();
-                query1.Clause = LOCATION.LOCATION_ID_FIELD + " = '" + id + "'";
+                query1.Clause = LOCATION.LOCATION_ID_FIELD + " = " + query1.AddParam(id);
                 BaseList data = bll.Select(query1, typeof(LOCATION));
                 if (data.Count > 0)
                 {
@@ -3212,7 +3230,7 @@ namespace PDXmodelBase.HuData
                 id = ((REQUEST)newRid[0]).REQUEST_ID.ToString();
             }
             #endregion
-            DataRow[] drs = dt.Select("Request_ID = '" + id + "'");
+            DataRow[] drs = dt.Select("Request_ID = '" + (id ?? "").Replace("'", "''") + "'");
             DataTable Adata = dt.Clone();
             for (int i = 0; i < drs.Length; i++)
             {
@@ -3311,7 +3329,7 @@ namespace PDXmodelBase.HuData
                 PROJECT_MONITOR Mrow = (PROJECT_MONITOR)MData[0];
 
                 ParamCollection pl5 = new ParamCollection();
-                pl5.Clause = REQUEST.REQUEST_ID_FIELD + "='" + Mrow.REQUEST_ID + "'";
+                pl5.Clause = REQUEST.REQUEST_ID_FIELD + "=" + pl5.AddParam(Mrow.REQUEST_ID);
                 BaseList rData = bll.Select(pl5, typeof(REQUEST));
                 if (rData.Count > 0)
                 {
@@ -3724,7 +3742,7 @@ namespace PDXmodelBase.HuData
 
                 #region 删除request里的completed Model ID
                 ParamCollection paralist = new ParamCollection();
-                paralist.Clause = REQUEST.REQUEST_ID_FIELD + "='" + row.REQUEST_ID + "'";
+                paralist.Clause = REQUEST.REQUEST_ID_FIELD + "=" + paralist.AddParam(row.REQUEST_ID);
                 BaseList request = bll.Select(paralist, typeof(REQUEST));
                 if (request.Count > 0)
                 {
@@ -3762,7 +3780,7 @@ namespace PDXmodelBase.HuData
             {
 
                 ParamCollection q1 = new ParamCollection();
-                q1.Clause = REQUEST.REQUEST_ID_FIELD + " = '" + ((PROJECT_MONITOR)data[0]).REQUEST_ID + "'";
+                q1.Clause = REQUEST.REQUEST_ID_FIELD + " = " + q1.AddParam(((PROJECT_MONITOR)data[0]).REQUEST_ID);
                 BaseList rdata = bll.Select(q1, typeof(REQUEST));
                 SYS_USER userLogin = CacheHelper.getCurrentUser();
                 string pm = "";
@@ -3774,7 +3792,7 @@ namespace PDXmodelBase.HuData
                 {
                     #region 保存per_project
                     ParamCollection query2 = new ParamCollection();
-                    query2.Clause = PROJECT_MONITOR.REQUEST_ID_FIELD + " = '" + ((PROJECT_MONITOR)data[0]).REQUEST_ID + "'";
+                    query2.Clause = PROJECT_MONITOR.REQUEST_ID_FIELD + " = " + query2.AddParam(((PROJECT_MONITOR)data[0]).REQUEST_ID);
                     BaseList perStudyData = bll.Select(query2, typeof(PROJECT_MONITOR));
                     int oldper_project = 0;
                     foreach (PROJECT_MONITOR dr in perStudyData)
@@ -3943,7 +3961,7 @@ namespace PDXmodelBase.HuData
                     per_study = 100;
                     #region 删除request里的completed Model ID
                     ParamCollection paralist = new ParamCollection();
-                    paralist.Clause = REQUEST.REQUEST_ID_FIELD + "='" + row.REQUEST_ID + "'";
+                    paralist.Clause = REQUEST.REQUEST_ID_FIELD + "=" + paralist.AddParam(row.REQUEST_ID);
                     BaseList request = bll.Select(paralist, typeof(REQUEST));
                     if (request.Count > 0)
                     {
@@ -3974,7 +3992,7 @@ namespace PDXmodelBase.HuData
 
                 #region save per_project
                 ParamCollection query2 = new ParamCollection();
-                query2.Clause = PROJECT_MONITOR.REQUEST_ID_FIELD + " = '" + row.REQUEST_ID + "'";
+                query2.Clause = PROJECT_MONITOR.REQUEST_ID_FIELD + " = " + query2.AddParam(row.REQUEST_ID);
                 BaseList perStudyData = bll.Select(query2, typeof(PROJECT_MONITOR));
                 if (perStudyData.Count > 0)
                 {
@@ -4021,7 +4039,7 @@ namespace PDXmodelBase.HuData
                 if (row.RANDOMIZATION != "")
                 {
                     ParamCollection pl = new ParamCollection();
-                    pl.Clause = PROJECT_MONITOR_DAY.PROJECT_MONITOR_ID_FIELD + "='" + row.PROJECT_MONITOR_ID + "'";
+                    pl.Clause = PROJECT_MONITOR_DAY.PROJECT_MONITOR_ID_FIELD + "=" + pl.AddParam(row.PROJECT_MONITOR_ID);
                     BaseList DTgroupData = bll.Select(pl, typeof(PROJECT_MONITOR_DAY));
                     foreach (PROJECT_MONITOR_DAY del in DTgroupData)
                     {
@@ -4034,7 +4052,7 @@ namespace PDXmodelBase.HuData
                 if (row.ORDER_ANIMAL != "")
                 {
                     ParamCollection pl = new ParamCollection();
-                    pl.Clause = PROJECT_MONITOR_DAY.PROJECT_MONITOR_ID_FIELD + "='" + row.PROJECT_MONITOR_ID + "'";
+                    pl.Clause = PROJECT_MONITOR_DAY.PROJECT_MONITOR_ID_FIELD + "=" + pl.AddParam(row.PROJECT_MONITOR_ID);
                     BaseList DM_Data = bll.Select(pl, typeof(PROJECT_MONITOR_DM_WORKLOAD));
                     foreach (PROJECT_MONITOR_DM_WORKLOAD del in DM_Data)
                     {
@@ -4070,7 +4088,7 @@ namespace PDXmodelBase.HuData
                 #region 计算mice_number
                 double mice_number = 0;
                 ParamCollection paraList2 = new ParamCollection();
-                paraList2.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "='" + row.PROJECT_MONITOR_ID + "'";
+                paraList2.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "=" + paraList2.AddParam(row.PROJECT_MONITOR_ID);
                 BaseList dataGroup = bll.Select(paraList2, typeof(PROJECT_MONITOR_STUDY_DESIGN));
 
                 if (dataGroup.Count > 0)
@@ -4436,7 +4454,7 @@ namespace PDXmodelBase.HuData
                 #endregion
 
                 ParamCollection paraList2 = new ParamCollection();
-                paraList2.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "='" + dr.PROJECT_MONITOR_ID + "'";
+                paraList2.Clause = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD + "=" + paraList2.AddParam(dr.PROJECT_MONITOR_ID);
                 BaseList dataGroup = bll.Select(paraList2, typeof(PROJECT_MONITOR_STUDY_DESIGN));
                 double mice_number = 0;
                 if (dataGroup.Count > 0)
@@ -6144,16 +6162,16 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
 
-            string ids = "";
+            List<string> ids = new List<string>();
             foreach (string a in model_ids.Split(','))
             {
                 if (a != "")
                 {
-                    ids += "'" + a + "',";
+                    ids.Add(a);
                 }
             }
             column = PDXMODEL_INFO.MODEL_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(ids));
 
 
             if (Clause.Length > 3)
@@ -6173,34 +6191,24 @@ namespace PDXmodelBase.HuData
             if (cancertype != "" && cancertype != " ")
             {
                 column = PDXMODEL_INFO.CANCER_TYPE_FIELD;
-                Clause += string.Format("AND ({0}.{1} = '{2}')", PDXMODEL_INFO.TABLE_NAME, column, cancertype);
+                Clause += string.Format("AND ({0}.{1} = {2})", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddParam(cancertype));
             }
 
-            string ids = "";
             if (subtype[0] == "")//为选择或者全选
             {
             }
             else
             {
-                foreach (string id in subtype)
-                {
-                    ids += "'" + id + "',";
-                }
                 column = PDXMODEL_INFO.SUBTYPE1_FIELD;
-                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(subtype));
             }
-            string ids2 = "";
             if (subtype2[0] == "")//为选择或者全选
             {
             }
             else
             {
-                foreach (string id in subtype2)
-                {
-                    ids2 += "'" + id + "',";
-                }
                 column = PDXMODEL_INFO.SUBTYPE2_FIELD;
-                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids2.TrimEnd(','));
+                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(subtype2));
             }
             if (Clause.Length > 3)
             {
@@ -6220,16 +6228,16 @@ namespace PDXmodelBase.HuData
             ParamCollection paraList = new ParamCollection();
             string Clause = "";
             string column = "";
-            string ids = "";
+            List<string> ids = new List<string>();
             foreach (string a in model_ids.Split(','))
             {
                 if (a != "")
                 {
-                    ids += "'" + a + "',";
+                    ids.Add(a);
                 }
             }
             column = PDXMODEL_INFO.MODEL_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(ids));
 
            
             if (Clause.Length > 3)
@@ -6252,20 +6260,20 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = RESPOND_MODELS.REQUEST_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}' )", RESPOND_MODELS.TABLE_NAME, column, hfRequest_id);
+            Clause += string.Format("AND ({0}.{1} = {2} )", RESPOND_MODELS.TABLE_NAME, column, paraList.AddParam(hfRequest_id));
 
-            string ids = "";
+            List<string> ids = new List<string>();
             foreach (string a in mids.Split(','))
             {
                 if (a != "")
                 {
-                    ids += "'" + a + "',";
+                    ids.Add(a);
                 }
             }
             if (mids != "")
             {
                 column = RESPOND_MODELS.MODEL_ID_FIELD;
-                Clause += string.Format("AND ({0}.{1} not in ({2}) )", RESPOND_MODELS.TABLE_NAME, column, ids.TrimEnd(','));
+                Clause += string.Format("AND ({0}.{1} not in ({2}) )", RESPOND_MODELS.TABLE_NAME, column, paraList.AddInParams(ids));
             }
             if (Clause.Length > 3)
             {
@@ -6281,7 +6289,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = RESPOND_MODELS.REQUEST_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}' )", RESPOND_MODELS.TABLE_NAME, column, hfRequest_id);
+            Clause += string.Format("AND ({0}.{1} = {2} )", RESPOND_MODELS.TABLE_NAME, column, paraList.AddParam(hfRequest_id));
             if (Clause.Length > 3)
             {
                 Clause = Clause.Substring(3, Clause.Length - 3);
@@ -7070,8 +7078,8 @@ namespace PDXmodelBase.HuData
             resultStr += "{";
             resultStr += string.Format("\"id\": \"\", \"text\": \"{0}\", \"state\": \"open\"", "Select All");
             ParamCollection _paramCollection = new ParamCollection();
-            _paramCollection.Clause = String.Format("SYS_USER.USER_ID in (select SYS_USER_ROLE.USER_ID from SYS_USER_ROLE where {0}.{1} IN (SELECT {2}.ROLE_NO FROM {2} WHERE {2}.ROLE_NAME = '{3}' )) "
-                , new object[] { SYS_USER_ROLE.TABLE_NAME, SYS_USER_ROLE.ROLE_NO_FIELD, SYS_ROLE.TABLE_NAME, DTgroup });
+            _paramCollection.Clause = String.Format("SYS_USER.USER_ID in (select SYS_USER_ROLE.USER_ID from SYS_USER_ROLE where {0}.{1} IN (SELECT {2}.ROLE_NO FROM {2} WHERE {2}.ROLE_NAME = {3} )) "
+                , new object[] { SYS_USER_ROLE.TABLE_NAME, SYS_USER_ROLE.ROLE_NO_FIELD, SYS_ROLE.TABLE_NAME, _paramCollection.AddParam(DTgroup) });
             BaseList data = bll.Select(_paramCollection,SYS_USER.USER_NAME_FIELD, typeof(SYS_USER));
             if (data.Count > 0)
             {
@@ -7240,7 +7248,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = REQUEST.REQUEST_ID_FIELD;
-            Clause += string.Format("{0}.{1} = '{2}'", REQUEST.TABLE_NAME, column, r_id);
+            Clause += string.Format("{0}.{1} = {2}", REQUEST.TABLE_NAME, column, paraList.AddParam(r_id));
             paraList.Clause = Clause;
             return paraList;
         }
@@ -7252,7 +7260,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = SYS_USER.DEPARTMENT_FIELD;
-            Clause += string.Format("{0}.{1} = '{2}'", SYS_USER.TABLE_NAME, column, dep);
+            Clause += string.Format("{0}.{1} = {2}", SYS_USER.TABLE_NAME, column, paraList.AddParam(dep));
             paraList.Clause = Clause;
             return paraList;
         }
@@ -7262,7 +7270,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = SYS_USER.USER_ID_FIELD;
-            Clause += string.Format("{0}.{1} = '{2}'", SYS_USER.TABLE_NAME, column, id);
+            Clause += string.Format("{0}.{1} = {2}", SYS_USER.TABLE_NAME, column, paraList.AddParam(id));
             paraList.Clause = Clause;
             return paraList;
         }

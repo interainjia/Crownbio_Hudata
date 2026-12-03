@@ -50,6 +50,15 @@ namespace PDXmodelBase.HuData
             {
                 order = context.Request["order"].ToString();
             }
+            // 排序字段/方向来自请求参数，会被拼进 ORDER BY：只允许列名、asc/desc，否则忽略
+            if (!SqlSafe.IsIdentifier(sort))
+            {
+                sort = "";
+            }
+            if (!order.Equals("asc", StringComparison.OrdinalIgnoreCase) && !order.Equals("desc", StringComparison.OrdinalIgnoreCase))
+            {
+                order = "";
+            }
             string Method = context.Request.Params["M"];
             switch (Method)
             {
@@ -237,7 +246,7 @@ namespace PDXmodelBase.HuData
                     {
                         value = "%" + strlist[3] + "%";
                     }
-                    paralist.Clause += " and " + strlist[1] + " " + strlist[2] + " '" + value + "'";
+                    paralist.Clause += " and " + SqlSafe.Identifier(strlist[1].Trim()) + " " + SafeSearchOperator(strlist[2]) + " " + SqlSafe.Str(value);
                 }
                 paralist = queryAdSearch(context, paralist.Clause);
             }
@@ -502,7 +511,7 @@ namespace PDXmodelBase.HuData
         {
             string hf_Pharmacology_Effect = context.Request["hf_Pharmacology_Effect"] ?? "";
             ParamCollection query2 = new ParamCollection();
-            query2.Clause = PHARMACOLOGY_EFFECT.ANIMALTREE_ID_FIELD + " = '" + hf_Pharmacology_Effect + "'";
+            query2.Clause = PHARMACOLOGY_EFFECT.ANIMALTREE_ID_FIELD + " = " + query2.AddParam(hf_Pharmacology_Effect);
             BaseList data = bll.Select(query2, typeof(PHARMACOLOGY_EFFECT));
             DataTable dt = UtitityHelper.ToDataTable(data);
             string dd = MStoJson(dt);
@@ -609,7 +618,7 @@ namespace PDXmodelBase.HuData
         {
             string editModelTree_ID = context.Request["editModelTree_ID"] ?? "";
             ParamCollection paramlist = new ParamCollection();
-            paramlist.Clause = ANIMAL_TREE.AID_FIELD + "='" + editModelTree_ID + "'";
+            paramlist.Clause = ANIMAL_TREE.AID_FIELD + "=" + paramlist.AddParam(editModelTree_ID);
             BaseList data = bll.Select(paramlist, typeof(ANIMAL_TREE));
             if (data.Count > 0)
             {
@@ -617,9 +626,10 @@ namespace PDXmodelBase.HuData
                 BaseList data2 = new BaseList();
 
                 ParamCollection paramlist2 = new ParamCollection();
-                paramlist.Clause = NEWMODEL.MODEL_ID_FIELD + "='" + row.MODEL_ID + "'";
-                paramlist.Clause += " and " + NEWMODEL.RN_FIELD + "='R" + row.RN + "'";
-                paramlist.Clause += " and " + NEWMODEL.PN_FIELD + "='P" + row.PN + "'";
+                paramlist.Clear();
+                paramlist.Clause = NEWMODEL.MODEL_ID_FIELD + "=" + paramlist.AddParam(row.MODEL_ID ?? "");
+                paramlist.Clause += " and " + NEWMODEL.RN_FIELD + "=" + paramlist.AddParam("R" + row.RN);
+                paramlist.Clause += " and " + NEWMODEL.PN_FIELD + "=" + paramlist.AddParam("P" + row.PN);
                 data2 = bll.Select(paramlist, typeof(NEWMODEL));
                 if (data2.Count > 0)
                 {
@@ -641,7 +651,7 @@ namespace PDXmodelBase.HuData
         {
             string txtModel_ID = context.Request["txtModel_ID"] ?? "";
             ParamCollection paralist = new ParamCollection();
-            paralist.Clause = ANIMAL_INFO.MODEL_ID_FIELD + "='" + txtModel_ID + "'";
+            paralist.Clause = ANIMAL_INFO.MODEL_ID_FIELD + "=" + paralist.AddParam(txtModel_ID);
 
             BaseList data = bll.Select(paralist,typeof(ANIMAL_INFO));
             DataTable dtAll = UtitityHelper.ToDataTable(data);
@@ -664,8 +674,8 @@ namespace PDXmodelBase.HuData
             SYS_USER userLogin = CacheHelper.getCurrentUser();
 
             ParamCollection _paramCollection = new ParamCollection();
-            _paramCollection.Clause = String.Format(" ROLE_NO in (select ROLE_NO from SYS_USER_ROLE where USER_ID = '{0}')"
-                , new object[] { userLogin.USER_ID.ToString() });
+            _paramCollection.Clause = String.Format(" ROLE_NO in (select ROLE_NO from SYS_USER_ROLE where USER_ID = {0})"
+                , new object[] { _paramCollection.AddParam(userLogin.USER_ID.ToString()) });
             BaseList Roledata = bll.Select(_paramCollection, typeof(SYS_ROLE));
             foreach(SYS_ROLE row in Roledata)
             {
@@ -711,8 +721,8 @@ namespace PDXmodelBase.HuData
             #region ANIMAL_HANDOVER
             #region booking 在自己项目和piggybacked by 项目的都算
             ParamCollection pl = new ParamCollection();
-            pl.Clause += " Project_Number in (select [PIGGYBACKED_BY] from [PIGGYBACKED] where REQUEST_ID = '" + hfRid + "'";
-            pl.Clause += " and Model_ID = '" + hfMid + "')";
+            pl.Clause += " Project_Number in (select [PIGGYBACKED_BY] from [PIGGYBACKED] where REQUEST_ID = " + pl.AddParam(hfRid);
+            pl.Clause += " and Model_ID = " + pl.AddParam(hfMid) + ")";
             BaseList newRid = bll.Select(pl, typeof(REQUEST));
             string id = hfRid;
             if (newRid.Count > 0)
@@ -722,12 +732,12 @@ namespace PDXmodelBase.HuData
             #endregion
 
             ParamCollection paraList2 = new ParamCollection();
-            paraList2.Clause = ANIMAL_HANDOVER.MODEL_ID_FIELD + "='" + hfMid + "' and " + ANIMAL_HANDOVER.REQUEST_ID_FIELD + "='" + hfRid + "'";
+            paraList2.Clause = ANIMAL_HANDOVER.MODEL_ID_FIELD + "=" + paraList2.AddParam(hfMid) + " and " + ANIMAL_HANDOVER.REQUEST_ID_FIELD + "=" + paraList2.AddParam(hfRid);
             BaseList hData = bll.Select(paraList2, typeof(ANIMAL_HANDOVER));
             if (hData.Count == 0)
             {
                 ParamCollection paraList3 = new ParamCollection();
-                paraList3.Clause = ANIMAL_HANDOVER.MODEL_ID_FIELD + "='" + hfMid + "' and " + ANIMAL_HANDOVER.REQUEST_ID_FIELD + "='" + id + "'";
+                paraList3.Clause = ANIMAL_HANDOVER.MODEL_ID_FIELD + "=" + paraList3.AddParam(hfMid) + " and " + ANIMAL_HANDOVER.REQUEST_ID_FIELD + "=" + paraList3.AddParam(id);
                 hData = bll.Select(paraList3, typeof(ANIMAL_HANDOVER));
             }
             //#region 取消预约的老鼠应该查不到
@@ -780,7 +790,7 @@ namespace PDXmodelBase.HuData
             DataTable dt = ojbReportRule.GetGrid("GetAnimalStatus", para);
 
 
-            DataRow[] drs = dt.Select("Request_ID = '" + id + "'");
+            DataRow[] drs = dt.Select("Request_ID = '" + id.Replace("'", "''") + "'");
             DataTable Adata = dt.Clone();
             for (int i = 0; i < drs.Length; i++)
             {
@@ -824,7 +834,7 @@ namespace PDXmodelBase.HuData
             {
                 #region PROJECT_MONITOR
                 ParamCollection pl4 = new ParamCollection();
-                pl4.Clause = PROJECT_MONITOR.MODEL_ID_FIELD + "='" + hfMid + "' and " + PROJECT_MONITOR.REQUEST_ID_FIELD + "='" + hfRid + "'";
+                pl4.Clause = PROJECT_MONITOR.MODEL_ID_FIELD + "=" + pl4.AddParam(hfMid) + " and " + PROJECT_MONITOR.REQUEST_ID_FIELD + "=" + pl4.AddParam(hfRid);
                 BaseList MData = bll.Select(pl4, typeof(PROJECT_MONITOR));
                 if (MData.Count > 0)
                 {
@@ -853,7 +863,7 @@ namespace PDXmodelBase.HuData
         {
             string hfRequest_id = context.Request["request_id"] ?? "";
             ParamCollection paraList = new ParamCollection();
-            paraList.Clause = REQUEST.REQUEST_ID_FIELD + "='" + hfRequest_id + "'";
+            paraList.Clause = REQUEST.REQUEST_ID_FIELD + "=" + paraList.AddParam(hfRequest_id);
             BaseList data = bll.Select(paraList, typeof(REQUEST));
             DataTable dt = UtitityHelper.ToDataTable(data);
             string dd = MStoJson(dt);
@@ -1225,7 +1235,7 @@ namespace PDXmodelBase.HuData
             if (hfRequest_id != "")
             {
                 ParamCollection paraList = new ParamCollection();
-                paraList.Clause = REQUEST.REQUEST_ID_FIELD + "='" + hfRequest_id + "'";
+                paraList.Clause = REQUEST.REQUEST_ID_FIELD + "=" + paraList.AddParam(hfRequest_id);
                 BaseList requestData = bll.Select(paraList, typeof(REQUEST));
                 context.Session["dgSelectMice2"] = null;
                 if (requestData.Count > 0)
@@ -1264,15 +1274,15 @@ namespace PDXmodelBase.HuData
                     string query = "";
                     if (part2Model_ID != "")
                     {
-                        query += "AND Model_ID= '" + part2Model_ID + "' ";
+                        query += "AND Model_ID= '" + part2Model_ID.Replace("'", "''") + "' ";
                     }
                     if (part2ProjectN != "")
                     {
-                        query += "AND Project_Number= '" + part2ProjectN + "' ";
+                        query += "AND Project_Number= '" + part2ProjectN.Replace("'", "''") + "' ";
                     }
                     if (part2HaveAnimals != "")
                     {
-                        query += "AND Have_Animals= '" + part2HaveAnimals + "' ";
+                        query += "AND Have_Animals= '" + part2HaveAnimals.Replace("'", "''") + "' ";
                     }
                     if (query.Length > 3)
                     {
@@ -1298,7 +1308,7 @@ namespace PDXmodelBase.HuData
                     foreach (DataRow dr in dtAll.Rows)
                     {
                         ParamCollection paraList = new ParamCollection();
-                        paraList.Clause = ANIMAL_INFO.MODEL_ID_FIELD + "='" + dr["Model_ID"] + "'";
+                        paraList.Clause = ANIMAL_INFO.MODEL_ID_FIELD + "=" + paraList.AddParam(dr["Model_ID"].ToString());
                         BaseList locaData = bll.Select(paraList, typeof(ANIMAL_INFO));
                         string locationBJ = "-";
                         string locationTC = "-";
@@ -1346,35 +1356,25 @@ namespace PDXmodelBase.HuData
             if (cancertype != "" && cancertype != " ")
             {
                 column = PDXMODEL_INFO.CANCER_TYPE_FIELD;
-                Clause += string.Format("AND ({0}.{1} = '{2}')", PDXMODEL_INFO.TABLE_NAME, column, cancertype);
+                Clause += string.Format("AND ({0}.{1} = {2})", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddParam(cancertype));
             }
 
-            string ids = "";
             if (subtype[0] == "")//为选择或者全选
             {
             }
             else
             {
-                foreach (string id in subtype)
-                {
-                    ids += "'" + id + "',";
-                }
                 column = PDXMODEL_INFO.SUBTYPE1_FIELD;
-                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(subtype));
             }
 
-            string ids2 = "";
             if (subtype2[0] == "")//为选择或者全选
             {
             }
             else
             {
-                foreach (string id in subtype2)
-                {
-                    ids2 += "'" + id + "',";
-                }
                 column = PDXMODEL_INFO.SUBTYPE2_FIELD;
-                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids2.TrimEnd(','));
+                Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(subtype2));
             }
             if (Clause.Length > 3)
             {
@@ -1392,7 +1392,7 @@ namespace PDXmodelBase.HuData
             {
                 if (a != "")
                 {
-                    ids += "'" + a + "',";
+                    ids += "'" + a.Replace("'", "''") + "',";
                 }
             }
             return ids.TrimEnd(',');
@@ -1403,16 +1403,16 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
 
-            string ids = "";
+            List<string> ids = new List<string>();
             foreach (string a in model_ids.Split(','))
             {
                 if (a != "")
                 {
-                    ids += "'" + a + "',";
+                    ids.Add(a);
                 }
             }
             column = PDXMODEL_INFO.MODEL_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(ids));
 
 
             if (Clause.Length > 3)
@@ -1712,7 +1712,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = ANIMAL_INFO.MODEL_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}' )", ANIMAL_INFO.TABLE_NAME, column, mid);
+            Clause += string.Format("AND ({0}.{1} = {2} )", ANIMAL_INFO.TABLE_NAME, column, paraList.AddParam(mid));
             if (Clause.Length > 3)
             {
                 Clause = Clause.Substring(3, Clause.Length - 3);
@@ -2007,7 +2007,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["cbxModelstatus"] != "")
                 {
                     cbxModelstatus = context.Request["cbxModelstatus"].ToString();
-                    dtAll.DefaultView.RowFilter = "Model_Status = '" + cbxModelstatus + "'";
+                    dtAll.DefaultView.RowFilter = "Model_Status = '" + cbxModelstatus.Replace("'", "''") + "'";
                 }
                 dtAll = dtAll.DefaultView.ToTable();
                 dtAll.Columns.Remove("CRYO_P");
@@ -2058,7 +2058,7 @@ namespace PDXmodelBase.HuData
                         string modelid = study[0];
                         string rn = study[1].Substring(0, study[1].IndexOf("P"));
                         string pn = study[1].Replace(rn, "");
-                        dv.RowFilter = "MODEL_ID = '" + modelid + "' and Rn = '" + rn + "' and Pn = '" + pn + "'";
+                        dv.RowFilter = "MODEL_ID = '" + modelid.Replace("'", "''") + "' and Rn = '" + rn.Replace("'", "''") + "' and Pn = '" + pn.Replace("'", "''") + "'";
                         dtAll = dv.ToTable();
                     }
                     else {
@@ -2227,7 +2227,7 @@ namespace PDXmodelBase.HuData
                         string modelid = study[0];
                         string rn = study[1].Substring(0, study[1].IndexOf("P"));
                         string pn = study[1].Replace(rn, "");
-                        dv.RowFilter = "MODEL_ID = '" + modelid + "' and Rn = '" + rn + "' and Pn = '" + pn + "'";
+                        dv.RowFilter = "MODEL_ID = '" + modelid.Replace("'", "''") + "' and Rn = '" + rn.Replace("'", "''") + "' and Pn = '" + pn.Replace("'", "''") + "'";
                         dtAll = dv.ToTable();
                     }
                     else
@@ -2397,7 +2397,7 @@ namespace PDXmodelBase.HuData
                         string modelid = study[0];
                         string rn = study[1].Substring(0, study[1].IndexOf("P"));
                         string pn = study[1].Replace(rn, "");
-                        dv.RowFilter = "MODEL_ID = '" + modelid + "' and Rn = '" + rn + "' and Pn = '" + pn + "'";
+                        dv.RowFilter = "MODEL_ID = '" + modelid.Replace("'", "''") + "' and Rn = '" + rn.Replace("'", "''") + "' and Pn = '" + pn.Replace("'", "''") + "'";
                         dtAll = dv.ToTable();
                     }
                     else
@@ -2560,7 +2560,7 @@ namespace PDXmodelBase.HuData
             {
                 if (context.Request["modelid"].ToString() != "")
                 {
-                    dv.RowFilter = "MODEL_ID like '" + context.Request["modelid"].ToString() + "%'";
+                    dv.RowFilter = "MODEL_ID like '" + context.Request["modelid"].ToString().Replace("'", "''") + "%'";
                     dtAll = dv.ToTable();
                 }
             }
@@ -2574,7 +2574,7 @@ namespace PDXmodelBase.HuData
             {
                 foreach (string id in searchAlive)
                 {
-                    ids += "'" + id + "',";
+                    ids += "'" + id.Replace("'", "''") + "',";
                 }
                 dv.RowFilter = string.Format("Mortality_Observation in ({0}) ",  ids.TrimEnd(','));
                 dtAll = dv.ToTable();
@@ -2731,17 +2731,17 @@ namespace PDXmodelBase.HuData
             if (aid != "")
             {
                 ParamCollection paramlist = new ParamCollection();
-                paramlist.Clause = ANIMAL_TREE.AID_FIELD + "='" + aid + "'";
+                paramlist.Clause = ANIMAL_TREE.AID_FIELD + "=" + paramlist.AddParam(aid);
                 BaseList data = bll.Select(paramlist, typeof(ANIMAL_TREE));
                 StringBuilder sb = new StringBuilder();
                 if (data.Count > 0)
                 {
                     ANIMAL_TREE row = (ANIMAL_TREE)data[0];
                     ParamCollection pl = new ParamCollection();
-                    pl.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + "='" + row.MODEL_ID + "'";
-                    pl.Clause += " and " + ANIMAL_INFO_LOGS.RN_FIELD + "='R" + row.RN + "'";
-                    pl.Clause += " and " + ANIMAL_INFO_LOGS.PN_FIELD + "='P" + row.PN + "'";
-                    pl.Clause += " and " + ANIMAL_INFO_LOGS.LOCATION_OF_LIVE_ANIMAL_FIELD + "='" + row.LOCATION + "'";
+                    pl.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + "=" + pl.AddParam(row.MODEL_ID ?? "");
+                    pl.Clause += " and " + ANIMAL_INFO_LOGS.RN_FIELD + "=" + pl.AddParam("R" + row.RN);
+                    pl.Clause += " and " + ANIMAL_INFO_LOGS.PN_FIELD + "=" + pl.AddParam("P" + row.PN);
+                    pl.Clause += " and " + ANIMAL_INFO_LOGS.LOCATION_OF_LIVE_ANIMAL_FIELD + "=" + pl.AddParam(row.LOCATION ?? "");
 
                     BaseList data2 = bll.Select(pl, typeof(ANIMAL_INFO_LOGS));
                     if (data2.Count > 0)
@@ -2802,21 +2802,21 @@ namespace PDXmodelBase.HuData
                 //}
                 if (S_Mortality_Observation == "")
                 {
-                    pl.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + "='" + mid + "'";
+                    pl.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + "=" + pl.AddParam(mid);
                 }
                 else
                 {
                     if (S_Mortality_Observation != "All") {
-                        pl.Clause = ANIMAL_INFO_LOGS.MORTALITY_OBSERVATION_FIELD + "='" + S_Mortality_Observation + "'";
+                        pl.Clause = ANIMAL_INFO_LOGS.MORTALITY_OBSERVATION_FIELD + "=" + pl.AddParam(S_Mortality_Observation);
                     }
                 }
                 if (S_DOI_from != "" && S_DOI_to != "")
                 {
-                    pl.Clause += " and (DOI between '" + S_DOI_from + "' and '" + S_DOI_to + "')";
+                    pl.Clause += " and (DOI between " + pl.AddParam(S_DOI_from) + " and " + pl.AddParam(S_DOI_to) + ")";
                 }
                 if (S_Date_of_update_from != "" && S_Date_of_update_to != "")
                 {
-                    pl.Clause += " and (Date_of_update between '" + S_Date_of_update_from + "' and '" + S_Date_of_update_to + "')";
+                    pl.Clause += " and (Date_of_update between " + pl.AddParam(S_Date_of_update_from) + " and " + pl.AddParam(S_Date_of_update_to) + ")";
                 }
                 BaseList data2 = bll.Select(pl, typeof(ANIMAL_INFO_LOGS));
                 if (data2.Count > 0)
@@ -3094,7 +3094,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = REQUEST_LOG.REQUEST_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}' )", REQUEST_LOG.TABLE_NAME, column, rid);
+            Clause += string.Format("AND ({0}.{1} = {2} )", REQUEST_LOG.TABLE_NAME, column, paraList.AddParam(rid));
             if (Clause.Length > 3)
             {
                 Clause = Clause.Substring(3, Clause.Length - 3);
@@ -3118,7 +3118,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchSponsor"].ToString() != "")
                 {
                     column = REQUEST.CLIENT_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchSponsor"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchSponsor"].ToString()));
                 }
             }
             if (context.Request["searchAXcode"] != null)
@@ -3126,7 +3126,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchAXcode"].ToString() != "")
                 {
                     column = SPONSOR_AX_CODE.AX_CODE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", SPONSOR_AX_CODE.TABLE_NAME, column, "%" + context.Request["searchAXcode"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", SPONSOR_AX_CODE.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchAXcode"].ToString()));
                 }
             }
             if (context.Request["searchProjectNumber"] != null)
@@ -3134,7 +3134,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchProjectNumber"].ToString() != "")
                 {
                     column = REQUEST.PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchProjectNumber"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchProjectNumber"].ToString()));
                 }
             }
             if (context.Request["searchBD"] != null)
@@ -3142,7 +3142,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchBD"].ToString() != "")
                 {
                     column = REQUEST.BD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchBD"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchBD"].ToString()));
                 }
             }
             if (context.Request["searchSD"] != null)
@@ -3150,7 +3150,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchSD"].ToString() != "")
                 {
                     column = REQUEST.SD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchSD"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchSD"].ToString()));
                 }
             }
             if (context.Request["searchPM"] != null)
@@ -3158,7 +3158,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchPM"].ToString() != "")
                 {
                     column = REQUEST.PM_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchPM"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchPM"].ToString()));
                 }
             }
             if (context.Request["searchModelID"] != null)
@@ -3166,7 +3166,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchModelID"].ToString() != "")
                 {
                     column = REQUEST.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchModelID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchModelID"].ToString()));
                 }
             }
 
@@ -3175,7 +3175,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchSigned"].ToString() == "Signed")
                 {
                     column = REQUEST.SIGNED_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REQUEST.TABLE_NAME, column, context.Request["searchSigned"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REQUEST.TABLE_NAME, column, paraList.AddParam(context.Request["searchSigned"].ToString()));
                 }
                 else if (context.Request["searchSigned"].ToString() == "All")
                 {
@@ -3184,7 +3184,7 @@ namespace PDXmodelBase.HuData
                 else
                 {
                     column = REQUEST.SIGNED_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REQUEST.TABLE_NAME, column, context.Request["searchSigned"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REQUEST.TABLE_NAME, column, paraList.AddParam(context.Request["searchSigned"].ToString()));
                     //Clause += string.Format("AND ({0}.{1} > '{2}')", REQUEST.TABLE_NAME, REQUEST.DATE_REQUEST_FIELD, DateTime.Now.AddYears(-1));
                 }
             }
@@ -3219,7 +3219,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchRequestID"].ToString() != "")
                 {
                     column = REQUEST.REQUEST_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REQUEST.TABLE_NAME, column, context.Request["searchRequestID"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REQUEST.TABLE_NAME, column, paraList.AddParam(context.Request["searchRequestID"].ToString()));
                 }
             }
             if (context.Request["searchSponsor"] != null)
@@ -3227,7 +3227,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchSponsor"].ToString() != "")
                 {
                     column = REQUEST.CLIENT_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchSponsor"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchSponsor"].ToString()));
                 }
             }
             if (context.Request["searchAXcode"] != null)
@@ -3235,7 +3235,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchAXcode"].ToString() != "")
                 {
                     column = SPONSOR_AX_CODE.AX_CODE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", SPONSOR_AX_CODE.TABLE_NAME, column, "%" + context.Request["searchAXcode"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", SPONSOR_AX_CODE.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchAXcode"].ToString()));
                 }
             }
             if (context.Request["searchProjectNumber"] != null)
@@ -3243,7 +3243,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchProjectNumber"].ToString() != "")
                 {
                     column = REQUEST.PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchProjectNumber"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchProjectNumber"].ToString()));
                 }
             }
             if (context.Request["searchBD"] != null)
@@ -3251,7 +3251,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchBD"].ToString() != "")
                 {
                     column = REQUEST.BD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchBD"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchBD"].ToString()));
                 }
             }
             if (context.Request["searchSD"] != null)
@@ -3259,7 +3259,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchSD"].ToString() != "")
                 {
                     column = REQUEST.SD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchSD"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchSD"].ToString()));
                 }
             }
             if (context.Request["searchPM"] != null)
@@ -3267,7 +3267,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchPM"].ToString() != "")
                 {
                     column = REQUEST.PM_FIELD;
-                    Clause += string.Format("AND ({0}.{1} LIKE '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchPM"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} LIKE {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchPM"].ToString()));
                 }
             }
             if (context.Request["searchModelID"] != null)
@@ -3275,7 +3275,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchModelID"].ToString() != "")
                 {
                     column = REQUEST.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchModelID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchModelID"].ToString()));
                 }
             }
            
@@ -3284,7 +3284,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchSigned"].ToString() == "Signed")
                 {
                     column = REQUEST.SIGNED_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REQUEST.TABLE_NAME, column, context.Request["searchSigned"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REQUEST.TABLE_NAME, column, paraList.AddParam(context.Request["searchSigned"].ToString()));
                 }
                 else if (context.Request["searchSigned"].ToString() == "All")
                 {
@@ -3293,7 +3293,7 @@ namespace PDXmodelBase.HuData
                 else
                 {
                     column = REQUEST.SIGNED_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REQUEST.TABLE_NAME, column, context.Request["searchSigned"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REQUEST.TABLE_NAME, column, paraList.AddParam(context.Request["searchSigned"].ToString()));
                     //Clause += string.Format("AND ({0}.{1} > '{2}')", REQUEST.TABLE_NAME, REQUEST.DATE_REQUEST_FIELD, DateTime.Now.AddYears(-1));
                 }
             }
@@ -3317,7 +3317,7 @@ namespace PDXmodelBase.HuData
             if (CacheHelper.getCurrentUser().DEPARTMENT == "SD")
             {
                 column = REQUEST.REQUESTER_ID_FIELD;
-                Clause += string.Format("AND ({0}.{1} = '{2}')", REQUEST.TABLE_NAME, column, CacheHelper.getCurrentUser().USER_ID);
+                Clause += string.Format("AND ({0}.{1} = {2})", REQUEST.TABLE_NAME, column, paraList.AddParam(Convert.ToString(CacheHelper.getCurrentUser().USER_ID)));
             }
 
             if (context.Request["searchCancertype"] != null)
@@ -3325,7 +3325,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchCancertype"].ToString() != "")
                 {
                     column = REQUEST.TUMOR_TYPE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchCancertype"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["searchCancertype"].ToString()));
                 }
             }
             if (context.Request["searchSubtype"] != null)
@@ -3359,7 +3359,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["modelid"].ToString() != "")
                 {
                     column = REQUEST.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["modelid"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REQUEST.TABLE_NAME, column, paraList.AddLikeParam(context.Request["modelid"].ToString()));
                 }
             }
             if (Clause.Length > 3)
@@ -3382,7 +3382,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["modelid"].ToString() != "")
                 {
                     column = REQUEST.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REQUEST.TABLE_NAME, column, context.Request["modelid"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REQUEST.TABLE_NAME, column, paraList.AddParam(context.Request["modelid"].ToString()));
                 }
             }
             if (context.Request["is_responded"] != null)
@@ -3414,7 +3414,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = MUTATION.SAMPLE_NAME_FIELD;
-            Clause += string.Format("({0}.{1} = '{2}')", MUTATION.TABLE_NAME, column, name);
+            Clause += string.Format("({0}.{1} = {2})", MUTATION.TABLE_NAME, column, paraList.AddParam(name));
             paraList.Clause = Clause;
             return paraList;
         }
@@ -3431,7 +3431,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["hfMonitor_id"].ToString() != "")
                 {
                     column = PROJECT_MONITOR_STUDY_DESIGN.PROJECT_MONITOR_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", PROJECT_MONITOR_STUDY_DESIGN.TABLE_NAME, column, context.Request["hfMonitor_id"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", PROJECT_MONITOR_STUDY_DESIGN.TABLE_NAME, column, paraList.AddParam(context.Request["hfMonitor_id"].ToString()));
                 }
             }
             if (Clause.Length > 3)
@@ -3455,7 +3455,7 @@ namespace PDXmodelBase.HuData
                     string mids = "";
                     foreach (string mid in context.Request["model_id"].ToString().Split(','))
                     {
-                        mids += " model_id like '%" + mid + "%' or";
+                        mids += " model_id like " + SqlSafe.Like(mid) + " or";
                     }
                     Clause += "AND (" + mids.TrimEnd('r').TrimEnd('o') + ")";
                 }
@@ -3494,7 +3494,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Region"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.REGION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + context.Request["S_Region"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Region"].ToString()));
                 }
             }
             if (context.Request["S_PojectNo"] != null)
@@ -3502,7 +3502,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_PojectNo"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.IMPORT_PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + context.Request["S_PojectNo"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(context.Request["S_PojectNo"].ToString()));
                 }
             }
             if (context.Request["S_Well_ID"] != null)
@@ -3510,7 +3510,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Well_ID"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.WELL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + context.Request["S_Well_ID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Well_ID"].ToString()));
                 }
             }
             if (context.Request["S_Location_ID"] != null)
@@ -3518,7 +3518,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Location_ID"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.LOCATION_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + context.Request["S_Location_ID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Location_ID"].ToString()));
                 }
             }
             if (context.Request["S_Site_of_Tissue_Collection"] != null)
@@ -3526,7 +3526,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Site_of_Tissue_Collection"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.SITE_OF_TISSUE_COLLECTION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + context.Request["S_Site_of_Tissue_Collection"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Site_of_Tissue_Collection"].ToString()));
                 }
             }
             if (context.Request["S_Preserve_Method"] != null)
@@ -3534,7 +3534,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Preserve_Method"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.PRESERVE_METHOD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, "%" + context.Request["S_Preserve_Method"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Preserve_Method"].ToString()));
                 }
             }
             if (context.Request["S_Date_of_Tissue_Collection"] != null)
@@ -3542,7 +3542,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Date_of_Tissue_Collection"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.DATE_OF_TISSUE_COLLECTION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, context.Request["S_Date_of_Tissue_Collection"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Date_of_Tissue_Collection"].ToString()));
                 }
             }
             if (context.Request["S_Animal_Number"] != null)
@@ -3550,7 +3550,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Animal_Number"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.ANIMAL_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, context.Request["S_Animal_Number"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Animal_Number"].ToString()));
                 }
             }
             if (context.Request["S_Pn"] != null)
@@ -3558,7 +3558,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Pn"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.PN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, context.Request["S_Pn"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Pn"].ToString()));
                 }
             }
             if (context.Request["S_Tissue_Type"] != null)
@@ -3566,7 +3566,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Tissue_Type"].ToString() != "")
                 {
                     column = SPECIMEN_STOCK.TISSUE_TYPE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", SPECIMEN_STOCK.TABLE_NAME, column, context.Request["S_Tissue_Type"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Tissue_Type"].ToString() + "%"));
                 }
             }
             paraList.Clause = Clause;
@@ -3585,7 +3585,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_MuPrimename"].ToString() != "")
                 {
                     column = PDXMODEL_INFO.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '%{2}%')", PDXMODEL_INFO.TABLE_NAME, column, context.Request["S_MuPrimename"].ToString());
+                    Clause += string.Format("AND ({0}.{1} like {2})", PDXMODEL_INFO.TABLE_NAME, column, SqlSafe.Like(context.Request["S_MuPrimename"].ToString()));
                 }
             }
             SYS_USER userLogin = CacheHelper.getCurrentUser();
@@ -3612,7 +3612,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["model_id"].ToString() != "")
                 {
                     column = NEWMODEL.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["model_id"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["model_id"].ToString()));
                 }
             }
             if (context.Request["S_Model_Type"] != null)
@@ -3620,7 +3620,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Model_Type"].ToString() != "")
                 {
                     column = NEWMODEL.MODEL_TYPE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Model_Type"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Model_Type"].ToString()));
                 }
             }
             if (context.Request["S_Subtype1"] != null)
@@ -3628,7 +3628,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Subtype1"].ToString() != "")
                 {
                     column = NEWMODEL.SUBTYPE1_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Subtype1"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Subtype1"].ToString()));
                 }
             }
             if (context.Request["S_Subtype2"] != null)
@@ -3636,7 +3636,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Subtype2"].ToString() != "")
                 {
                     column = NEWMODEL.SUBTYPE2_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Subtype2"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Subtype2"].ToString()));
                 }
             }
             if (context.Request["S_Project"] != null)
@@ -3644,7 +3644,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Project"].ToString() != "")
                 {
                     column = NEWMODEL.PROJECT_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Project"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Project"].ToString()));
                 }
             }
             if (context.Request["S_Location"] != null)
@@ -3652,7 +3652,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Location"].ToString() != "")
                 {
                     column = NEWMODEL.LOCATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Location"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Location"].ToString()));
                 }
             }
             if (context.Request["S_Rn"] != null)
@@ -3660,7 +3660,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Rn"].ToString() != "")
                 {
                     column = NEWMODEL.RN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Rn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Rn"].ToString()));
                 }
             }
             if (context.Request["S_Pn"] != null)
@@ -3668,7 +3668,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Pn"].ToString() != "")
                 {
                     column = NEWMODEL.PN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Pn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Pn"].ToString()));
                 }
             }
             if (context.Request["S_Date_of_Passage_inoculation"] != null)
@@ -3676,7 +3676,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Date_of_Passage_inoculation"].ToString() != "")
                 {
                     column = NEWMODEL.DATE_OF_PASSAGE_INOCULATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", NEWMODEL.TABLE_NAME, column, context.Request["S_Date_of_Passage_inoculation"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Date_of_Passage_inoculation"].ToString()));
                 }
             }
             if (context.Request["S_Current_Animal_Ear_Tag"] != null)
@@ -3684,7 +3684,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Current_Animal_Ear_Tag"].ToString() != "")
                 {
                     column = NEWMODEL.CURRENT_ANIMAL_EAR_TAG_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", NEWMODEL.TABLE_NAME, column, "%" + context.Request["S_Current_Animal_Ear_Tag"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", NEWMODEL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Current_Animal_Ear_Tag"].ToString()));
                 }
             }
             //Clause +=" and  ([Date_of_Passage_Termination] = '0001-01-01' or  [Date_of_Passage_Termination] is null )";
@@ -3704,7 +3704,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_ModelID"].ToString() != "")
                 {
                     column = REVIVAL.MODELID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REVIVAL.TABLE_NAME, column, "%" + context.Request["S_ModelID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REVIVAL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_ModelID"].ToString()));
                 }
             }
             if (context.Request["S_Sq"] != null)
@@ -3712,7 +3712,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Sq"].ToString() != "")
                 {
                     column = REVIVAL.SQ_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REVIVAL.TABLE_NAME, column, "%" + context.Request["S_Sq"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REVIVAL.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Sq"].ToString()));
                 }
             }
             if (context.Request["S_Location"] != null)
@@ -3720,7 +3720,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Location"].ToString() != "")
                 {
                     column = REVIVAL.LOCATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REVIVAL.TABLE_NAME, column, context.Request["S_Location"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REVIVAL.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Location"].ToString()));
                 }
             }
             if (context.Request["s_Rn"] != null)
@@ -3728,7 +3728,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_Rn"].ToString() != "")
                 {
                     column = REVIVAL.RN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REVIVAL.TABLE_NAME, column, context.Request["s_Rn"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REVIVAL.TABLE_NAME, column, SqlSafe.Str(context.Request["s_Rn"].ToString()));
                 }
             }
             if (context.Request["s_Pn"] != null)
@@ -3736,7 +3736,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_Pn"].ToString() != "")
                 {
                     column = REVIVAL.PN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REVIVAL.TABLE_NAME, column, context.Request["s_Pn"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REVIVAL.TABLE_NAME, column, SqlSafe.Str(context.Request["s_Pn"].ToString()));
                 }
             }
             if (context.Request["s_Animal_Strain"] != null)
@@ -3744,7 +3744,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_Animal_Strain"].ToString() != "All")
                 {
                     column = REVIVAL.ANIMAL_STRAIN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REVIVAL.TABLE_NAME, column, context.Request["s_Animal_Strain"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REVIVAL.TABLE_NAME, column, SqlSafe.Str(context.Request["s_Animal_Strain"].ToString()));
                 }
             }
             if (context.Request["s_Outcome"] != null)
@@ -3752,7 +3752,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_Outcome"].ToString() != "All")
                 {
                     column = REVIVAL.OUTCOME_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", REVIVAL.TABLE_NAME, column, context.Request["s_Outcome"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", REVIVAL.TABLE_NAME, column, SqlSafe.Str(context.Request["s_Outcome"].ToString()));
                 }
             }
             paraList.Clause = Clause;
@@ -3770,7 +3770,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_ModelID"].ToString() != "")
                 {
                     column = GENETICTEST.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", GENETICTEST.TABLE_NAME, column, "%" + context.Request["S_ModelID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", GENETICTEST.TABLE_NAME, column, SqlSafe.Like(context.Request["S_ModelID"].ToString()));
                 }
             }
             if (context.Request["S_Sq"] != null)
@@ -3778,7 +3778,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Sq"].ToString() != "")
                 {
                     column = GENETICTEST.SQ_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", GENETICTEST.TABLE_NAME, column, "%" + context.Request["S_Sq"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", GENETICTEST.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Sq"].ToString()));
                 }
             }
             if (context.Request["s_Source"] != null)
@@ -3786,7 +3786,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_Source"].ToString() != "")
                 {
                     column = GENETICTEST.SOURCE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", GENETICTEST.TABLE_NAME, column, context.Request["S_Location"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", GENETICTEST.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Location"].ToString()));
                 }
             }
             if (context.Request["s_RNAseq"] != null)
@@ -3794,7 +3794,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_RNAseq"].ToString() != "")
                 {
                     column = GENETICTEST.RNASEQ_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", GENETICTEST.TABLE_NAME, column, context.Request["s_RNAseq"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", GENETICTEST.TABLE_NAME, column, SqlSafe.Str(context.Request["s_RNAseq"].ToString()));
                 }
             }
             if (context.Request["s_WES"] != null)
@@ -3802,7 +3802,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_WES"].ToString() != "")
                 {
                     column = GENETICTEST.WES_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", GENETICTEST.TABLE_NAME, column, context.Request["s_WES"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", GENETICTEST.TABLE_NAME, column, SqlSafe.Str(context.Request["s_WES"].ToString()));
                 }
             }
             if (context.Request["s_WGS"] != null)
@@ -3810,7 +3810,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["s_WGS"].ToString() != "")
                 {
                     column = GENETICTEST.WGS_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", GENETICTEST.TABLE_NAME, column, context.Request["s_WGS"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", GENETICTEST.TABLE_NAME, column, SqlSafe.Str(context.Request["s_WGS"].ToString()));
                 }
             }
             paraList.Clause = Clause;
@@ -3829,7 +3829,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_ModelID"].ToString() != "")
                 {
                     column = VALIDATIONSTATUS_HUPRIME.MODELID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATIONSTATUS_HUPRIME.TABLE_NAME, column, "%" + context.Request["S_ModelID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATIONSTATUS_HUPRIME.TABLE_NAME, column, SqlSafe.Like(context.Request["S_ModelID"].ToString()));
                 }
             }
             if (context.Request["S_Sq"] != null)
@@ -3837,7 +3837,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Sq"].ToString() != "")
                 {
                     column = VALIDATIONSTATUS_HUPRIME.SQ_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATIONSTATUS_HUPRIME.TABLE_NAME, column, "%" + context.Request["S_Sq"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATIONSTATUS_HUPRIME.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Sq"].ToString()));
                 }
             }
             if (context.Request["S_Established_Location"] != null)
@@ -3845,7 +3845,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Established_Location"].ToString() != "")
                 {
                     column = VALIDATIONSTATUS_HUPRIME.ESTABLISHED_LOCATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATIONSTATUS_HUPRIME.TABLE_NAME, column, "%" + context.Request["S_Established_Location"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATIONSTATUS_HUPRIME.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Established_Location"].ToString()));
                 }
             }
 
@@ -3864,7 +3864,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_ModelID"].ToString() != "")
                 {
                     column = VALIDATIONSTATUS_HUKIME.MODELID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATIONSTATUS_HUKIME.TABLE_NAME, column, "%" + context.Request["S_ModelID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATIONSTATUS_HUKIME.TABLE_NAME, column, SqlSafe.Like(context.Request["S_ModelID"].ToString()));
                 }
             }
             if (context.Request["S_Sq"] != null)
@@ -3872,7 +3872,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Sq"].ToString() != "")
                 {
                     column = VALIDATIONSTATUS_HUKIME.SQ_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATIONSTATUS_HUKIME.TABLE_NAME, column, "%" + context.Request["S_Sq"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATIONSTATUS_HUKIME.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Sq"].ToString()));
                 }
             }
 
@@ -3892,7 +3892,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Animal"].ToString() != "")
                 {
                     column = ENDMODELS.ANIMAL_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ENDMODELS.TABLE_NAME, column, "%" + context.Request["S_Animal"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ENDMODELS.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Animal"].ToString()));
                 }
             }
             if (context.Request["S_GroupName"] != null)
@@ -3900,7 +3900,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_GroupName"].ToString() != "")
                 {
                     column = ENDMODELS.GROUP_NAME_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ENDMODELS.TABLE_NAME, column, "%" + context.Request["S_GroupName"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ENDMODELS.TABLE_NAME, column, SqlSafe.Like(context.Request["S_GroupName"].ToString()));
                 }
             }
             if (context.Request["S_Leader"] != null)
@@ -3908,7 +3908,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Leader"].ToString() != "")
                 {
                     column = ENDMODELS.LEADER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ENDMODELS.TABLE_NAME, column, "%" + context.Request["S_Leader"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ENDMODELS.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Leader"].ToString()));
                 }
             }
             if (context.Request["S_Rn"] != null)
@@ -3916,7 +3916,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Rn"].ToString() != "")
                 {
                     column = ENDMODELS.RN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ENDMODELS.TABLE_NAME, column, "%" + context.Request["S_Rn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ENDMODELS.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Rn"].ToString()));
                 }
             }
             if (context.Request["S_Pn"] != null)
@@ -3924,7 +3924,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Pn"].ToString() != "")
                 {
                     column = ENDMODELS.PN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ENDMODELS.TABLE_NAME, column, "%" + context.Request["S_Pn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ENDMODELS.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Pn"].ToString()));
                 }
             }
             if (context.Request["S_Location"] != null)
@@ -3932,7 +3932,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Location"].ToString() != "")
                 {
                     column = ENDMODELS.LOCATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ENDMODELS.TABLE_NAME, column, "%" + context.Request["S_Location"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ENDMODELS.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Location"].ToString()));
                 }
             }
             if (context.Request["S_IVC"] != null)
@@ -3940,7 +3940,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_IVC"].ToString() != "")
                 {
                     column = ENDMODELS.IVC_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ENDMODELS.TABLE_NAME, column, "%" + context.Request["S_IVC"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ENDMODELS.TABLE_NAME, column, SqlSafe.Like(context.Request["S_IVC"].ToString()));
                 }
             }
          
@@ -3959,7 +3959,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["model_id"].ToString() != "")
                 {
                     column = VALIDATION.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["model_id"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["model_id"].ToString()));
                 }
             }
             if (context.Request["S_Model_Type"] != null)
@@ -3967,7 +3967,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Model_Type"].ToString() != "")
                 {
                     column = VALIDATION.MODEL_TYPE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Model_Type"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Model_Type"].ToString()));
                 }
             }
             if (context.Request["S_Subtype1"] != null)
@@ -3975,7 +3975,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Subtype1"].ToString() != "")
                 {
                     column = VALIDATION.SUBTYPE1_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Subtype1"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Subtype1"].ToString()));
                 }
             }
             if (context.Request["S_Subtype2"] != null)
@@ -3983,7 +3983,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Subtype2"].ToString() != "")
                 {
                     column = VALIDATION.SUBTYPE2_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Subtype2"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Subtype2"].ToString()));
                 }
             }
             if (context.Request["S_Project"] != null)
@@ -3991,7 +3991,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Project"].ToString() != "")
                 {
                     column = VALIDATION.PROJECT_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Project"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Project"].ToString()));
                 }
             }
             if (context.Request["S_Location"] != null)
@@ -3999,7 +3999,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Location"].ToString() != "")
                 {
                     column = VALIDATION.LOCATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Location"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Location"].ToString()));
                 }
             }
             if (context.Request["S_Rn"] != null)
@@ -4007,7 +4007,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Rn"].ToString() != "")
                 {
                     column = VALIDATION.RN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Rn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Rn"].ToString()));
                 }
             }
             if (context.Request["S_Pn"] != null)
@@ -4015,7 +4015,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Pn"].ToString() != "")
                 {
                     column = VALIDATION.PN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Pn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Pn"].ToString()));
                 }
             }
             if (context.Request["S_Date_of_Passage_inoculation"] != null)
@@ -4023,7 +4023,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Date_of_Passage_inoculation"].ToString() != "")
                 {
                     column = VALIDATION.DATE_OF_PASSAGE_INOCULATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", VALIDATION.TABLE_NAME, column, context.Request["S_Date_of_Passage_inoculation"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Date_of_Passage_inoculation"].ToString()));
                 }
             }
             if (context.Request["S_Current_Animal_Ear_Tag"] != null)
@@ -4031,7 +4031,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Current_Animal_Ear_Tag"].ToString() != "")
                 {
                     column = VALIDATION.CURRENT_ANIMAL_EAR_TAG_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", VALIDATION.TABLE_NAME, column, "%" + context.Request["S_Current_Animal_Ear_Tag"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", VALIDATION.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Current_Animal_Ear_Tag"].ToString()));
                 }
             }
             //Clause += " and  ([Date_of_Passage_Termination] = '0001-01-01' or  [Date_of_Passage_Termination] is null )";
@@ -4049,7 +4049,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["model_id"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["model_id"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["model_id"].ToString()));
                 }
             }
             if (context.Request["S_Model_Type"] != null)
@@ -4057,7 +4057,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Model_Type"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.MODEL_TYPE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Model_Type"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Model_Type"].ToString()));
                 }
             }
             if (context.Request["S_Subtype1"] != null)
@@ -4065,7 +4065,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Subtype1"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.SUBTYPE1_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Subtype1"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Subtype1"].ToString()));
                 }
             }
             if (context.Request["S_Subtype2"] != null)
@@ -4073,7 +4073,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Subtype2"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.SUBTYPE2_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Subtype2"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Subtype2"].ToString()));
                 }
             }
             if (context.Request["S_Project"] != null)
@@ -4081,7 +4081,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Project"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.PROJECT_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Project"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Project"].ToString()));
                 }
             }
             if (context.Request["S_Location"] != null)
@@ -4089,7 +4089,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Location"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.LOCATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Location"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Location"].ToString()));
                 }
             }
             if (context.Request["S_Rn"] != null)
@@ -4097,7 +4097,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Rn"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.RN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Rn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Rn"].ToString()));
                 }
             }
             if (context.Request["S_Pn"] != null)
@@ -4105,7 +4105,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Pn"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.PN_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Pn"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Pn"].ToString()));
                 }
             }
             if (context.Request["S_Date_of_Passage_inoculation"] != null)
@@ -4113,7 +4113,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Date_of_Passage_inoculation"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.DATE_OF_PASSAGE_INOCULATION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, context.Request["S_Date_of_Passage_inoculation"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Date_of_Passage_inoculation"].ToString()));
                 }
             }
             if (context.Request["S_Current_Animal_Ear_Tag"] != null)
@@ -4121,7 +4121,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Current_Animal_Ear_Tag"].ToString() != "")
                 {
                     column = ROUTINEMAINTAIN.CURRENT_ANIMAL_EAR_TAG_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", ROUTINEMAINTAIN.TABLE_NAME, column, "%" + context.Request["S_Current_Animal_Ear_Tag"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", ROUTINEMAINTAIN.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Current_Animal_Ear_Tag"].ToString()));
                 }
             }
             //Clause += " and  ([Date_of_Passage_Termination] = '0001-01-01' or  [Date_of_Passage_Termination] is null )";
@@ -4139,7 +4139,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["model_id"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column, "%" + context.Request["model_id"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Like(context.Request["model_id"].ToString()));
                 }
             }
             if (context.Request["searchProjectNumber"] != null)
@@ -4147,7 +4147,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchProjectNumber"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.WITHDRAW_PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column, "%" + context.Request["searchProjectNumber"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Like(context.Request["searchProjectNumber"].ToString()));
                 }
             }
             if (context.Request["S_Date_of_Withdraw"] != null)
@@ -4155,7 +4155,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Date_of_Withdraw"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.WITHDRAW_DATE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column, context.Request["S_Date_of_Withdraw"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Date_of_Withdraw"].ToString()));
                 }
             }
             if (context.Request["S_Site_of_Tissue_Collection"] != null)
@@ -4163,7 +4163,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Site_of_Tissue_Collection"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.SITE_OF_TISSUE_COLLECTION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column, "%" + context.Request["S_Site_of_Tissue_Collection"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Site_of_Tissue_Collection"].ToString()));
                 }
             }
             column = TISSUE_WITHDRAW.CONFIRM_FIELD;
@@ -4184,7 +4184,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["model_id"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column, "%" + context.Request["model_id"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Like(context.Request["model_id"].ToString()));
                 }
             }
             if (context.Request["searchProjectNumber"] != null)
@@ -4192,7 +4192,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchProjectNumber"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.WITHDRAW_PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column, "%" + context.Request["searchProjectNumber"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Like(context.Request["searchProjectNumber"].ToString()));
                 }
             }
             if (context.Request["S_Date_of_Withdraw2"] != null)
@@ -4200,7 +4200,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Date_of_Withdraw2"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.WITHDRAW_DATE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column,  context.Request["S_Date_of_Withdraw2"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Str(context.Request["S_Date_of_Withdraw2"].ToString()));
                 }
             }
             if (context.Request["S_Site_of_Tissue_Collection2"] != null)
@@ -4208,7 +4208,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Site_of_Tissue_Collection2"].ToString() != "")
                 {
                     column = TISSUE_WITHDRAW.SITE_OF_TISSUE_COLLECTION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", TISSUE_WITHDRAW.TABLE_NAME, column, "%" + context.Request["S_Site_of_Tissue_Collection2"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", TISSUE_WITHDRAW.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Site_of_Tissue_Collection2"].ToString()));
                 }
             }
             column = TISSUE_WITHDRAW.CONFIRM_FIELD;
@@ -4229,7 +4229,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["model_id"].ToString() != "")
                 {
                     column = PROJECT_MONITOR.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", PROJECT_MONITOR.TABLE_NAME, column, context.Request["model_id"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", PROJECT_MONITOR.TABLE_NAME, column, SqlSafe.Str(context.Request["model_id"].ToString()));
                 }
             }
             if (context.Request["searchJSD"] != null)
@@ -4237,7 +4237,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchJSD"].ToString() != "")
                 {
                     column = REQUEST.SD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchJSD"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REQUEST.TABLE_NAME, column, SqlSafe.Like(context.Request["searchJSD"].ToString()));
                 }
             }
           
@@ -4246,7 +4246,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchProjectNumber"].ToString() != "")
                 {
                     column = PROJECT_MONITOR.PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", PROJECT_MONITOR.TABLE_NAME, column, "%" + context.Request["searchProjectNumber"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", PROJECT_MONITOR.TABLE_NAME, column, SqlSafe.Like(context.Request["searchProjectNumber"].ToString()));
                 }
             }
             if (context.Request["searchDOI"] != null)
@@ -4281,7 +4281,7 @@ namespace PDXmodelBase.HuData
             {
                 if (context.Request["searchPM"].ToString() != "")
                 {
-                    Clause += " and Request.PM like '%" + context.Request["searchPM"].ToString() + "%'";
+                    Clause += " and Request.PM like " + SqlSafe.Like(context.Request["searchPM"].ToString());
                 }
             }
 
@@ -4304,7 +4304,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["model_id"].ToString() != "")
                 {
                     column = PROJECT_MONITOR.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", PROJECT_MONITOR.TABLE_NAME, column, context.Request["model_id"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", PROJECT_MONITOR.TABLE_NAME, column, SqlSafe.Str(context.Request["model_id"].ToString()));
                 }
             }
             if (context.Request["searchJSD"] != null)
@@ -4312,7 +4312,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchJSD"].ToString() != "")
                 {
                     column = REQUEST.SD_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", REQUEST.TABLE_NAME, column, "%" + context.Request["searchJSD"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", REQUEST.TABLE_NAME, column, SqlSafe.Like(context.Request["searchJSD"].ToString()));
                 }
             }
             if (context.Request["searchProjectNumber"] != null)
@@ -4320,7 +4320,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["searchProjectNumber"].ToString() != "")
                 {
                     column = PROJECT_MONITOR.PROJECT_NUMBER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", PROJECT_MONITOR.TABLE_NAME, column, "%" + context.Request["searchProjectNumber"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", PROJECT_MONITOR.TABLE_NAME, column, SqlSafe.Like(context.Request["searchProjectNumber"].ToString()));
                 }
             }
             if (context.Request["searchDOI"] != null)
@@ -4355,7 +4355,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["request_id"].ToString() != "")
                 {
                     column = PROJECT_MONITOR.REQUEST_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", PROJECT_MONITOR.TABLE_NAME, column, context.Request["request_id"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", PROJECT_MONITOR.TABLE_NAME, column, SqlSafe.Str(context.Request["request_id"].ToString()));
                 }
                 else {
                     column = PROJECT_MONITOR.REQUEST_ID_FIELD;
@@ -4371,7 +4371,7 @@ namespace PDXmodelBase.HuData
             {
                 if (context.Request["searchPM2"].ToString() != "")
                 {
-                    Clause += " and Request.PM like '%" + context.Request["searchPM2"].ToString() + "%'";
+                    Clause += " and Request.PM like " + SqlSafe.Like(context.Request["searchPM2"].ToString());
                 }
             }
             paraList.Clause = Clause;
@@ -4386,16 +4386,16 @@ namespace PDXmodelBase.HuData
          
                 if (model_ids != "")
                 {
-                    string ids = "";
+                    List<string> ids = new List<string>();
                     foreach (string a in model_ids.Split(','))
                     {
                         if (a != "")
                         {
-                            ids += "'" + a + "',";
+                            ids.Add(a);
                         }
                     }
                     column = PDXMODEL_INFO.PDXMODEL_INFO_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(ids));
                 }
             
             if (Clause.Length > 3)
@@ -4411,7 +4411,16 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = RESPOND_MODELS.REQUEST_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} in ({2}) )", RESPOND_MODELS.TABLE_NAME, column, respond_models);
+            // respond_models 原为未加引号的数值列表（如 "1,2,3"），逐项校验为整数后参数化
+            List<string> respondIds = new List<string>();
+            foreach (string rid in respond_models.Split(','))
+            {
+                if (rid.Trim() != "")
+                {
+                    respondIds.Add(paraList.AddParam(long.Parse(rid.Trim())));
+                }
+            }
+            Clause += string.Format("AND ({0}.{1} in ({2}) )", RESPOND_MODELS.TABLE_NAME, column, respondIds.Count == 0 ? "NULL" : string.Join(",", respondIds.ToArray()));
             if (Clause.Length > 3)
             {
                 Clause = Clause.Substring(3, Clause.Length - 3);
@@ -4433,8 +4442,8 @@ namespace PDXmodelBase.HuData
                 if (context.Request["modelid"].ToString() != "")
                 {
                     column = PDXMODEL_INFO.MODEL_ID_FIELD;
-                    Clause += string.Format("AND ( ({0}.{1} like '{2}')", PDXMODEL_INFO.TABLE_NAME, column, "%" + context.Request["modelid"].ToString() + "%");
-                    Clause += string.Format("or ({0}.{1} like '{2}') )", PDXMODEL_INFO.TABLE_NAME, PDXMODEL_INFO.SQ_NUMBER_FIELD, "%" + context.Request["modelid"].ToString() + "%");
+                    Clause += string.Format("AND ( ({0}.{1} like {2})", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddLikeParam(context.Request["modelid"].ToString()));
+                    Clause += string.Format("or ({0}.{1} like {2}) )", PDXMODEL_INFO.TABLE_NAME, PDXMODEL_INFO.SQ_NUMBER_FIELD, paraList.AddLikeParam(context.Request["modelid"].ToString()));
                 }
             }
             if (context.Request["Cancertype"] != null)
@@ -4442,43 +4451,33 @@ namespace PDXmodelBase.HuData
                 if (context.Request["Cancertype"].ToString() != "" && context.Request["Cancertype"].ToString() != " ")
                 {
                     column = PDXMODEL_INFO.CANCER_TYPE_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", PDXMODEL_INFO.TABLE_NAME, column, context.Request["Cancertype"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddParam(context.Request["Cancertype"].ToString()));
                 }
             }
             if (context.Request["searchSubtype1"] != null)
             {
                 string[] subtype = { };
                 subtype = context.Request["searchSubtype1"].Split(',');
-                string ids = "";
                 if (subtype[0] == "")//为选择或者全选
                 {
                 }
                 else
                 {
-                    foreach (string id in subtype)
-                    {
-                        ids += "'" + id + "',";
-                    }
                     column = PDXMODEL_INFO.SUBTYPE1_FIELD;
-                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(subtype));
                 }
             }
             if (context.Request["searchSubtype2"] != null)
             {
                 string[] subtype = { };
                 subtype = context.Request["searchSubtype2"].Split(',');
-                string ids = "";
                 if (subtype[0] == "")//为选择或者全选
                 {
                 }
                 else
                 {
-                    foreach (string id in subtype)
-                    {
-                        ids += "'" + id + "',";
-                    }
                     column = PDXMODEL_INFO.SUBTYPE2_FIELD;
-                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(subtype));
                 }
             }
             if (context.Request["cbxModel_Category"] != null)
@@ -4498,13 +4497,8 @@ namespace PDXmodelBase.HuData
                 else
                 {
                     cbxModel_Category = context.Request["cbxModel_Category"].Split(',');
-                    string ids = "";
-                    foreach (string id in cbxModel_Category)
-                    {
-                        ids += "'" + id + "',";
-                    }
                     column = PDXMODEL_INFO.MODEL_CATEGORY_FIELD;
-                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+                    Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddInParams(cbxModel_Category));
                     if (!ojbRuleHuData.CheckIsAdmin(userLogin.USER_ID,"Admin"))
                     {
                         Clause += string.Format(" AND ({0}.{1} not like '%{2}%')", PDXMODEL_INFO.TABLE_NAME, column, "Failed");
@@ -4522,41 +4516,41 @@ namespace PDXmodelBase.HuData
             if (context.Request["cbxSource"] != "")
             {
                 string cbxSource = context.Request["cbxSource"].ToString();
-                Clause += "AND Source =" + "'" + cbxSource + "'";
+                Clause += "AND Source =" + paraList.AddParam(cbxSource);
             }
            
             if (context.Request["cbxPatient"] != "")
             {
                 string cbxPatient = context.Request["cbxPatient"].ToString();
-                Clause += "AND Source_ID =" + "'" + cbxPatient + "'";
+                Clause += "AND Source_ID =" + paraList.AddParam(cbxPatient);
             }
             if (context.Request["cbxSource_Note"] != "")
             {
                 string cbxSource_Note = context.Request["cbxSource_Note"].ToString();
-                Clause += "AND Source_Note =" + "'" + cbxSource_Note + "'";
+                Clause += "AND Source_Note =" + paraList.AddParam(cbxSource_Note);
             }
             
             if (context.Request["cbxPDX_QC"] != "")
             {
                 string cbxPDX_QC = context.Request["cbxPDX_QC"].ToString();
-                Clause += "AND PDX_QC =" + "'" + cbxPDX_QC + "'";
+                Clause += "AND PDX_QC =" + paraList.AddParam(cbxPDX_QC);
             }
             
             if (context.Request["cbxSTR_Consistence"] != "")
             {
                 string cbxSTR_Consistence = context.Request["cbxSTR_Consistence"].ToString();
-                Clause += "AND STR_Consistence =" + "'" + cbxSTR_Consistence + "'";
+                Clause += "AND STR_Consistence =" + paraList.AddParam(cbxSTR_Consistence);
             }
             if (context.Request["cbxDosing_Window"] != "")
             {
                 string cbxDosing_Window = context.Request["cbxDosing_Window"].ToString();
-                Clause += "AND Dosing_Window =" + "'" + cbxDosing_Window + "'";
+                Clause += "AND Dosing_Window =" + paraList.AddParam(cbxDosing_Window);
 
             }
             if (context.Request["searchUlceration_Label"] != "")
             {
                 string searchUlceration_Label = context.Request["searchUlceration_Label"].ToString();
-                Clause += "AND Ulceration_Label =" + "'" + searchUlceration_Label + "'";
+                Clause += "AND Ulceration_Label =" + paraList.AddParam(searchUlceration_Label);
 
             }
            
@@ -4579,7 +4573,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["key"].ToString() != "")
                 {
                    // column = PROJECT_BOOKING.PDXMODEL_INFO_ID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = '{2}')", PROJECT_BOOKING.TABLE_NAME, column, context.Request["key"].ToString());
+                    Clause += string.Format("AND ({0}.{1} = {2})", PROJECT_BOOKING.TABLE_NAME, column, paraList.AddParam(context.Request["key"].ToString()));
                 }
             }
            
@@ -4599,6 +4593,24 @@ namespace PDXmodelBase.HuData
                 return false;
             }
         }
+        private static readonly string[] AllowedSearchOperators = { "=", "<>", "!=", ">", "<", ">=", "<=", "like", "not like" };
+
+        /// <summary>
+        /// 高级搜索的比较运算符来自请求参数：只允许白名单中的运算符，否则抛出 ArgumentException
+        /// </summary>
+        private static string SafeSearchOperator(string op)
+        {
+            string o = Regex.Replace((op ?? "").Trim(), @"\s+", " ");
+            foreach (string allowed in AllowedSearchOperators)
+            {
+                if (string.Equals(o, allowed, StringComparison.OrdinalIgnoreCase))
+                {
+                    return allowed;
+                }
+            }
+            throw new ArgumentException("Invalid search operator.");
+        }
+
         private ParamCollection queryAdSearch(HttpContext context, string str)
         {
             ParamCollection paraList = new ParamCollection();
@@ -4633,8 +4645,8 @@ namespace PDXmodelBase.HuData
         {
             SYS_USER userLogin = CacheHelper.getCurrentUser();
             ParamCollection paralist = new ParamCollection();
-            paralist.Clause = USERSELECTCOLUMNS.SELECTTABLENAME_FIELD + " ='" + tbname + "'";
-            paralist.Clause += " and " + USERSELECTCOLUMNS.USER_ID_FIELD + "='" + userLogin.USER_ID + "'";
+            paralist.Clause = USERSELECTCOLUMNS.SELECTTABLENAME_FIELD + " =" + paralist.AddParam(tbname);
+            paralist.Clause += " and " + USERSELECTCOLUMNS.USER_ID_FIELD + "=" + paralist.AddParam(Convert.ToString(userLogin.USER_ID));
             BaseList data = bll.Select(paralist, typeof(USERSELECTCOLUMNS));
             StringBuilder columns = new StringBuilder("[[");
             if (data.Count > 0)
@@ -4666,7 +4678,7 @@ namespace PDXmodelBase.HuData
             else
             {
                 ParamCollection paralist2 = new ParamCollection();
-                paralist2.Clause = TABLEDISPLAYCOLUMNS.TABLENAME_FIELD + " ='" + tbname + "'";
+                paralist2.Clause = TABLEDISPLAYCOLUMNS.TABLENAME_FIELD + " =" + paralist2.AddParam(tbname);
                 BaseList data2 = bll.Select(paralist2, typeof(TABLEDISPLAYCOLUMNS));
                 if (data2.Count > 0)
                 {

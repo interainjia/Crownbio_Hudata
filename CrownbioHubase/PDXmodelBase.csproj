@@ -1054,31 +1054,22 @@
     <Content Include="Common\plotly\plotly-latest.min.js" />
     <Content Include="Common\swfobject.js" />
     <Content Include="Common\uploadifive-v1.2.2-standard\change-log.txt" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\check-exists.php" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\index.php" />
     <Content Include="Common\uploadifive-v1.2.2-standard\Instructions.txt" />
     <Content Include="Common\uploadifive-v1.2.2-standard\jquery.uploadifive.js" />
     <Content Include="Common\uploadifive-v1.2.2-standard\jquery.uploadifive.min.js" />
     <Content Include="Common\uploadifive-v1.2.2-standard\license-standard.txt" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\Sample\check-exists.php" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\Sample\index.php" />
     <Content Include="Common\uploadifive-v1.2.2-standard\Sample\jquery.min.js" />
     <Content Include="Common\uploadifive-v1.2.2-standard\Sample\jquery.uploadifive.min.js" />
     <Content Include="Common\uploadifive-v1.2.2-standard\Sample\uploadifive-cancel.png" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\Sample\uploadifive-image-only.php" />
     <Content Include="Common\uploadifive-v1.2.2-standard\Sample\uploadifive.css" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\Sample\uploadifive.php" />
     <Content Include="Common\uploadifive-v1.2.2-standard\uploadifive-cancel.png" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\uploadifive-image-only.php" />
     <Content Include="Common\uploadifive-v1.2.2-standard\uploadifive.css" />
-    <Content Include="Common\uploadifive-v1.2.2-standard\uploadifive.php" />
     <Content Include="Common\waiting\image\loading1.gif" />
     <Content Include="Common\waiting\image\loading14.gif" />
     <Content Include="Common\waiting\image\loading2.gif" />
     <Content Include="HuData\ChangeUsers.aspx" />
     <Content Include="HuData\ProjectConsulting.aspx" />
     <Content Include="HuData\GeneticTest.aspx" />
-    <Content Include="HuData\ImportAnimalInfo.aspx" />
     <Content Include="HuData\ValidationStatus_Hukime.aspx" />
     <Content Include="HuData\Revival.aspx" />
     <Content Include="HuData\ValidationStatus_Huprime.aspx" />
@@ -1091,17 +1082,13 @@
     <Content Include="HuData\open-flash-chart.swf" />
     <Content Include="HuData\SetUserColumns.aspx" />
     <Content Include="HuData\UserRole.aspx" />
-    <Content Include="HuData\WebForm2.aspx" />
-    <Content Include="HuData\WebForm3.aspx" />
     <Content Include="HuData\Workload.aspx" />
     <Content Include="HuData\Register.aspx" />
-    <Content Include="HuData\Request.aspx" />
     <Content Include="HuData\AnimalTree.aspx" />
     <Content Include="HuData\index.aspx" />
     <Content Include="HuData\swfobject.js" />
     <Content Include="HuData\SysManagement.aspx" />
     <Content Include="HuData\Users.aspx" />
-    <Content Include="HuData\WebForm1.aspx" />
     <Content Include="HuData\Respond.aspx" />
     <Content Include="HuData\PDXmodelInfo.aspx" />
     <Content Include="HuData\AnimalInfo.aspx" />
@@ -1121,7 +1108,6 @@
     <Content Include="HuData\NewModel.aspx" />
     <Content Include="HuData\Validation.aspx" />
     <Content Include="HuData\RoutineMaintain.aspx" />
-    <Content Include="HuData\CDXModel.aspx" />
     <Content Include="images\1364279614_Help2.png" />
     <Content Include="images\Construction.png" />
     <Content Include="images\CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" />
@@ -1227,7 +1213,6 @@
     <Content Include="site_media\HuData\css\crownbio.css" />
     <Content Include="site_media\HuData\ProjectConsulting.js" />
     <Content Include="site_media\HuData\GeneticTest.js" />
-    <Content Include="site_media\HuData\ImportAnimalInfo.js" />
     <Content Include="site_media\HuData\ValidationStatus_Hukime.js" />
     <Content Include="site_media\HuData\Revival.js" />
     <Content Include="site_media\HuData\ValidationStatus_Huprime.js" />
@@ -1312,7 +1297,6 @@
     <Content Include="site_media\HuData\TissueWithdraw.js" />
     <Content Include="site_media\HuData\Validation.js" />
     <Content Include="site_media\HuData\RoutineMaintain.js" />
-    <Content Include="site_media\HuData\CDXModel.js" />
     <Content Include="site_media\uploadify\jquery.uploadify.js" />
     <Content Include="site_media\uploadify\jquery.uploadify.min.js" />
     <Content Include="site_media\uploadify\uploadify-cancel.png" />
@@ -1331,7 +1315,6 @@
     <Content Include="Common\BasePage.aspx" />
     <Content Include="Common\bin\dwz.min.js" />
     <Content Include="Common\bin\ESC.wsf" />
-    <Content Include="Common\bin\gzip.exe" />
     <Content Include="Common\css\buttons.css" />
     <Content Include="Common\css\form.css" />
     <Content Include="Common\css\buttons2.css" />
@@ -2573,6 +2556,7 @@
   <ItemGroup>
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="CommonClass\AppConfig.cs" />
+    <Compile Include="CommonClass\SafeUpload.cs" />
     <Compile Include="HudataController.cs" />
     <Compile Include="HuData\ChangeUsers.aspx.cs">
       <DependentUpon>ChangeUsers.aspx</DependentUpon>
@@ -2597,13 +2581,6 @@
     </Compile>
     <Compile Include="HuData\GeneticTest.aspx.designer.cs">
       <DependentUpon>GeneticTest.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="HuData\ImportAnimalInfo.aspx.cs">
-      <DependentUpon>ImportAnimalInfo.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="HuData\ImportAnimalInfo.aspx.designer.cs">
-      <DependentUpon>ImportAnimalInfo.aspx</DependentUpon>
     </Compile>
     <Compile Include="HuData\ValidationStatus_Hukime.aspx.cs">
       <DependentUpon>ValidationStatus_Hukime.aspx</DependentUpon>
@@ -2680,20 +2657,6 @@
     <Compile Include="HuData\UserRole.aspx.designer.cs">
       <DependentUpon>UserRole.aspx</DependentUpon>
     </Compile>
-    <Compile Include="HuData\WebForm2.aspx.cs">
-      <DependentUpon>WebForm2.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="HuData\WebForm2.aspx.designer.cs">
-      <DependentUpon>WebForm2.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="HuData\WebForm3.aspx.cs">
-      <DependentUpon>WebForm3.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="HuData\WebForm3.aspx.designer.cs">
-      <DependentUpon>WebForm3.aspx</DependentUpon>
-    </Compile>
     <Compile Include="HuData\Workload.aspx.cs">
       <DependentUpon>Workload.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2720,13 +2683,6 @@
     </Compile>
     <Compile Include="HuData\Register.aspx.designer.cs">
       <DependentUpon>Register.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="HuData\Request.aspx.cs">
-      <DependentUpon>Request.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="HuData\Request.aspx.designer.cs">
-      <DependentUpon>Request.aspx</DependentUpon>
     </Compile>
     <Compile Include="HuData\AnimalTree.aspx.cs">
       <DependentUpon>AnimalTree.aspx</DependentUpon>
@@ -2763,13 +2719,6 @@
     </Compile>
     <Compile Include="HuData\Users.aspx.designer.cs">
       <DependentUpon>Users.aspx</DependentUpon>
-    </Compile>
-    <Compile Include="HuData\WebForm1.aspx.cs">
-      <DependentUpon>WebForm1.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="HuData\WebForm1.aspx.designer.cs">
-      <DependentUpon>WebForm1.aspx</DependentUpon>
     </Compile>
     <Compile Include="HuData\Respond.aspx.cs">
       <DependentUpon>Respond.aspx</DependentUpon>
@@ -2904,13 +2853,6 @@
     <Compile Include="HuData\RoutineMaintain.aspx.designer.cs">
       <DependentUpon>RoutineMaintain.aspx</DependentUpon>
     </Compile>
-    <Compile Include="HuData\CDXModel.aspx.cs">
-      <DependentUpon>CDXModel.aspx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="HuData\CDXModel.aspx.designer.cs">
-      <DependentUpon>CDXModel.aspx</DependentUpon>
-    </Compile>
     <Compile Include="Web References\com.crownbio.webmail\Reference.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -2968,10 +2910,8 @@
     <Folder Include="App_Code\" />
     <Folder Include="importTable\" />
     <Folder Include="Properties\PublishProfiles\" />
-    <Folder Include="UploadUser\" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Common\bin\gzjs.bat" />
     <None Include="Common\bootstrap-3.3.5-dist\css\bootstrap-theme.css.map" />
     <None Include="Common\bootstrap-3.3.5-dist\css\bootstrap.css.map" />
     <None Include="Common\bootstrap-3.3.5-dist\fonts\glyphicons-halflings-regular.eot" />
@@ -3051,7 +2991,6 @@
     <Content Include="HuData\GetHighCharts.ashx" />
     <Content Include="HuData\ProjectConsultingApi.ashx" />
     <None Include="packages.config" />
-    <None Include="site_media\uploadify\uploadify.php" />
     <None Include="Web References\com.crownbio.webmail\AddDelegateResponseMessageType.datasource">
       <DependentUpon>Reference.map</DependentUpon>
     </None>

@@ -102,7 +102,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_ModelID"].ToString() != "")
                 {
                     column = PROJECTCONSULTING.MODELID_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", PROJECTCONSULTING.TABLE_NAME, column, "%" + context.Request["S_ModelID"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", PROJECTCONSULTING.TABLE_NAME, column, SqlSafe.Like(context.Request["S_ModelID"].ToString()));
                 }
             }
             if (context.Request["S_Customer"] != null)
@@ -110,7 +110,7 @@ namespace PDXmodelBase.HuData
                 if (context.Request["S_Customer"].ToString() != "")
                 {
                     column = PROJECTCONSULTING.CUSTOMER_FIELD;
-                    Clause += string.Format("AND ({0}.{1} like '{2}')", PROJECTCONSULTING.TABLE_NAME, column, "%" + context.Request["S_Customer"].ToString() + "%");
+                    Clause += string.Format("AND ({0}.{1} like {2})", PROJECTCONSULTING.TABLE_NAME, column, SqlSafe.Like(context.Request["S_Customer"].ToString()));
                 }
             }
          
@@ -126,7 +126,7 @@ namespace PDXmodelBase.HuData
             decimal pid = decimal.Parse(context.Request["hfProjectConsulting_ID"]);
 
             ParamCollection paralist = new ParamCollection();
-            paralist.Clause = PROJECTCONSULTING.PROJECTCONSULTING_ID_FIELD + "= '" + pid + "'";
+            paralist.Clause = PROJECTCONSULTING.PROJECTCONSULTING_ID_FIELD + "= " + paralist.AddParam(pid);
             BaseList data = bll.Select(paralist, typeof(PROJECTCONSULTING));
             try
             {
@@ -180,7 +180,7 @@ namespace PDXmodelBase.HuData
             string delProjectConsulting_ID = context.Request["delProjectConsulting_ID"] ?? "";
 
             ParamCollection paraList = new ParamCollection();
-            paraList.Clause += string.Format(" (ProjectConsulting_ID = '{0}' )", delProjectConsulting_ID);
+            paraList.Clause += string.Format(" (ProjectConsulting_ID = {0} )", paraList.AddParam(delProjectConsulting_ID));
 
             BaseList data = bll.Select(paraList, typeof(PROJECTCONSULTING));
             if (data.Count > 0)
@@ -218,16 +218,16 @@ namespace PDXmodelBase.HuData
                             try
                             {
                                 ParamCollection paraList = new ParamCollection();
-                                paraList.Clause += string.Format(" (ModelID = '{0}' )", cells[i, 0].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (BD = '{0}' )", cells[i, 10].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (LiveStatus = '{0}' )", cells[i, 2].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (Pn = '{0}' )", cells[i, 3].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (Location = '{0}' )", cells[i, 4].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (Customer = '{0}' )", cells[i, 11].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (SpecialFeature = '{0}' )", cells[i, 8].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (Comment = '{0}' )", cells[i, 9].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (Estimated_Timeframe_of_inoculation = '{0}' )", cells[i, 5].StringValue.Trim());
-                                paraList.Clause += string.Format(" and (ConsultationDate = '{0}' )", FormatHelper.getFormatDate(DateTime.Parse(cells[i, 12].StringValue.Trim())));
+                                paraList.Clause += string.Format(" (ModelID = {0} )", paraList.AddParam(cells[i, 0].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (BD = {0} )", paraList.AddParam(cells[i, 10].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (LiveStatus = {0} )", paraList.AddParam(cells[i, 2].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (Pn = {0} )", paraList.AddParam(cells[i, 3].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (Location = {0} )", paraList.AddParam(cells[i, 4].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (Customer = {0} )", paraList.AddParam(cells[i, 11].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (SpecialFeature = {0} )", paraList.AddParam(cells[i, 8].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (Comment = {0} )", paraList.AddParam(cells[i, 9].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (Estimated_Timeframe_of_inoculation = {0} )", paraList.AddParam(cells[i, 5].StringValue.Trim()));
+                                paraList.Clause += string.Format(" and (ConsultationDate = {0} )", paraList.AddParam(FormatHelper.getFormatDate(DateTime.Parse(cells[i, 12].StringValue.Trim()))));
 
                                 var data = bll.Select(paraList, typeof(PROJECTCONSULTING));
                                 var list = data.ConvertAll(PROJECTCONSULTING.Convert);
@@ -281,33 +281,13 @@ namespace PDXmodelBase.HuData
 
         public string updateInfoNew(HttpContext context)
         {
+            // 白名单 xls/xlsx/csv、校验文件头，存到网站目录外，服务器生成文件名；不合法时抛出 InvalidDataException
             string msg = "";
-            try
+            for (int i = 0; i < context.Request.Files.Count; i++)
             {
-                string strUploadPath = context.Server.MapPath("../UploadUser/tempFile") + "\\";
-                for (int i = 0; i < context.Request.Files.Count; i++)
-                {
-                    HttpPostedFile postedFile = context.Request.Files[i];
-
-                    if (!Directory.Exists(strUploadPath))
-                    {
-                        Directory.CreateDirectory(strUploadPath);
-                    }
-                    string fileName = strUploadPath + Path.GetFileName(postedFile.FileName);
-                    if (fileName != "")
-                    {
-                        postedFile.SaveAs(fileName);
-
-                        msg = fileName;
-                    }
-                }
-                return msg;
-
+                msg = SafeUpload.SaveSpreadsheet(context.Request.Files[i], "tempFile");
             }
-            catch (Exception ex)
-            {
-                return "";
-            }
+            return msg;
 
         }
     }

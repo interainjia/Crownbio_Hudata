@@ -40,7 +40,7 @@ namespace PDXmodelBase.HuData
             {
                 ParamCollection _paramCollection = new ParamCollection();
                 _paramCollection.Clause = String.Format("{0}.{1} IN (SELECT {2}.ROLE_NO FROM {2} WHERE {2}.USER_ID = {3} ) "
-                    , new object[] { SYS_ROLE.TABLE_NAME, SYS_ROLE.ROLE_NO_FIELD, SYS_USER_ROLE.TABLE_NAME, user["USER_ID"] });
+                    , new object[] { SYS_ROLE.TABLE_NAME, SYS_ROLE.ROLE_NO_FIELD, SYS_USER_ROLE.TABLE_NAME, _paramCollection.AddParam(user["USER_ID"]) });
                 BaseList perdata = bll.Select(_paramCollection, typeof(SYS_ROLE));
                 ArrayList rolename = new ArrayList();
                 foreach (SYS_ROLE name in perdata)

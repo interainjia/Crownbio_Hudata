@@ -61,10 +61,10 @@ namespace Crownbio.DAL
             strSql.Append("MODULE_NAME,PARENT_CODE from SYS_FUNCTION ");
             strSql.Append(" INNER JOIN SYS_MODULE ON SYS_MODULE.MODULE_CODE=SYS_FUNCTION.MODULE_CODE ");
             strSql.Append(" WHERE SYS_MODULE.IS_AVAILABLE='Y' ");
-            strSql.Append(" AND SYS_MODULE.MODULE_TYPE='" + module_type + "' ");
+            strSql.Append(" AND SYS_MODULE.MODULE_TYPE=@MODULE_TYPE ");
             strSql.Append(" ORDER BY SYS_MODULE.MODULE_CODE,FUNCTION_CODE ");
 
-            DataSet ds = DbHelperSQL.Query(strSql.ToString());
+            DataSet ds = DbHelperSQL.Query(strSql.ToString(), new SqlParameter("@MODULE_TYPE", (object)module_type ?? System.DBNull.Value));
             FunctionCollection funcList = new FunctionCollection();
             if (ds.Tables[0].Rows.Count > 0)
             {

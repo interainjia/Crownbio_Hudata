@@ -27,6 +27,19 @@ namespace PDXmodelBase.HuData
         public void ProcessRequest(HttpContext context)
         {
             context.Response.ContentType = "text/plain";
+            try
+            {
+                Dispatch(context);
+            }
+            catch (InvalidDataException ex)
+            {
+                // SafeUpload 拒绝的上传（扩展名/文件头不合法、文件过大等）
+                context.Response.Write(ex.Message);
+            }
+        }
+
+        private void Dispatch(HttpContext context)
+        {
             string tablename = context.Request["Tablename"] ?? "";
             if (tablename == "AnimalInfo")
             {
@@ -134,36 +147,41 @@ namespace PDXmodelBase.HuData
                     
             }
         }
+        /// <summary>
+        /// 保存上传的表格文件（白名单 xls/xlsx/csv，存到网站目录外，服务器生成文件名），返回保存路径。
+        /// 不合法时抛出 InvalidDataException，由调用方的 catch 返回提示。
+        /// </summary>
         public string updateInfoNew(HttpContext context)
         {
             string msg = "";
-            try
+            for (int i = 0; i < context.Request.Files.Count; i++)
             {
-                string strUploadPath = context.Server.MapPath("../UploadUser/tempFile") + "\\";
-                for (int i = 0; i < context.Request.Files.Count; i++)
-                {
-                    HttpPostedFile postedFile = context.Request.Files[i];
-
-                    if (!Directory.Exists(strUploadPath))
-                    {
-                        Directory.CreateDirectory(strUploadPath);
-                    }
-                    string fileName = strUploadPath + Path.GetFileName(postedFile.FileName);
-                    if (fileName != "")
-                    {
-                        postedFile.SaveAs(fileName);
-
-                        msg = fileName;
-                    }
-                }
-                return msg;
-
+                msg = SafeUpload.SaveSpreadsheet(context.Request.Files[i], "tempFile");
             }
-            catch (Exception ex)
+            return msg;
+        }
+
+        /// <summary>
+        /// Husbandry 上传目录只保留最新一个文件（原逻辑：先删除目录再保存）
+        /// </summary>
+        private static string SaveHusbandryFile(HttpPostedFile postedFile)
+        {
+            string dir = SafeUpload.GetDirectory("Husbandry");
+            foreach (string old in Directory.GetFiles(dir))
             {
-                return "";
+                File.Delete(old);
             }
+            return SafeUpload.SaveSpreadsheet(postedFile, "Husbandry");
+        }
 
+        private static FileInfo GetHusbandryFile()
+        {
+            FileInfo[] files = new DirectoryInfo(SafeUpload.GetDirectory("Husbandry")).GetFiles();
+            if (files.Length == 0)
+            {
+                throw new InvalidDataException("Please upload the husbandry file first.");
+            }
+            return files[0];
         }
 
         
@@ -1678,14 +1696,14 @@ namespace PDXmodelBase.HuData
                                 if (!tempMID.Contains(cells[i, 0].StringValue))
                                 {
                                     ParamCollection paralist = new ParamCollection();
-                                    paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "='" + cells[i, 0].StringValue + "'";
+                                    paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "=" + paralist.AddParam(cells[i, 0].StringValue);
                                     alltree = bll.Select(paralist, typeof(ANIMAL_TREE));
                                     tempMID.Add(cells[i, 0].StringValue);
                                     alltreeData = alltree.ConvertAll<ANIMAL_TREE>(ANIMAL_TREE.Convert);
                                 }
                                 else {
                                     ParamCollection paralist = new ParamCollection();
-                                    paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "='" + cells[i, 0].StringValue + "'";
+                                    paralist.Clause += ANIMAL_TREE.MODEL_ID_FIELD + "=" + paralist.AddParam(cells[i, 0].StringValue);
                                     alltree = bll.Select(paralist, typeof(ANIMAL_TREE));
 
                                     List<ANIMAL_TREE> addData  = importData2.ConvertAll<ANIMAL_TREE>(ANIMAL_TREE.Convert).FindAll(delegate(ANIMAL_TREE perm) { return perm.MODEL_ID == cells[i, 0].StringValue; });
@@ -2379,27 +2397,11 @@ namespace PDXmodelBase.HuData
             ArrayList HaveModel_abbr = new ArrayList();
 
 
-            string strUploadPath = context.Server.MapPath("../UploadUser/Husbandry") + "\\";
-            if (Directory.Exists(strUploadPath))
-            {
-                Directory.Delete(strUploadPath, true);
-            }
             HttpPostedFile postedFile = context.Request.Files["Filedata"];
-
-            string filesname = DateTime.Now.ToString("yyyyMMddhhmmssfff") + postedFile.FileName;
-            if (!Directory.Exists(strUploadPath))
-            {
-                Directory.CreateDirectory(strUploadPath);
-            }
-            string fileName = strUploadPath + filesname;
+            string fileName = SaveHusbandryFile(postedFile);
             if (fileName != "")
             {
-                postedFile.SaveAs(fileName);
-
-                string folderPath = context.Server.MapPath("../UploadUser/Husbandry") + "\\";
-                DirectoryInfo fileInfo = new DirectoryInfo(folderPath);
-                FileInfo[] sortList = fileInfo.GetFiles();
-                FileInfo fi = sortList[0];
+                FileInfo fi = GetHusbandryFile();
                 try
                 {
 
@@ -2614,10 +2616,7 @@ namespace PDXmodelBase.HuData
             ArrayList HaveModel = new ArrayList();
             ArrayList HaveModel_abbr = new ArrayList();
 
-            string folderPath = context.Server.MapPath("../UploadUser/Husbandry") + "\\";
-            DirectoryInfo fileInfo = new DirectoryInfo(folderPath);
-            FileInfo[] sortList = fileInfo.GetFiles();
-            FileInfo fi = sortList[0];
+            FileInfo fi = GetHusbandryFile();
 
             try
             {
@@ -2667,10 +2666,7 @@ namespace PDXmodelBase.HuData
             ArrayList HaveModel = new ArrayList();
             ArrayList HaveModel_abbr = new ArrayList();
 
-            string folderPath = context.Server.MapPath("../UploadUser/Husbandry") + "\\";
-            DirectoryInfo fileInfo = new DirectoryInfo(folderPath);
-            FileInfo[] sortList = fileInfo.GetFiles();
-            FileInfo fi = sortList[0];
+            FileInfo fi = GetHusbandryFile();
 
             try
             {
@@ -2703,22 +2699,10 @@ namespace PDXmodelBase.HuData
 
             try
             {
-                string strUploadPath = context.Server.MapPath("../UploadUser/Husbandry") + "\\";
-                if (Directory.Exists(strUploadPath))
-                {
-                    Directory.Delete(strUploadPath, true);
-                }
                 HttpPostedFile postedFile = context.Request.Files["Filedata"];
-
-                string filesname = DateTime.Now.ToString("yyyyMMddhhmmssfff") + postedFile.FileName;
-                if (!Directory.Exists(strUploadPath))
-                {
-                    Directory.CreateDirectory(strUploadPath);
-                }
-                string fileName = strUploadPath + filesname;
+                string fileName = SaveHusbandryFile(postedFile);
                 if (fileName != "")
                 {
-                    postedFile.SaveAs(fileName);
                     //Analysis_Days(context);
                     Analysis(context);
                     context.Response.Write("Upload successfully!");
@@ -3639,7 +3623,7 @@ namespace PDXmodelBase.HuData
                                     #region 更新//新增
 
                                     ParamCollection paralist = new ParamCollection();
-                                    paralist.Clause = "MODEL_ID= '" + MODEL_ID + "' and Animal_Number = '" + cells[i, 0].StringValue + "'";
+                                    paralist.Clause = "MODEL_ID= " + paralist.AddParam(MODEL_ID) + " and Animal_Number = " + paralist.AddParam(cells[i, 0].StringValue);
                                     BaseList animaData = bll.Select(paralist, typeof(ANIMAL_INFO));
                                     if (animaData.Count > 0)
                                     {
@@ -3740,9 +3724,9 @@ namespace PDXmodelBase.HuData
 
                                         #region 添加1.小鼠体重涨幅计算;本次体重-上一次体重/上一次；2.小鼠去瘤体重：小鼠测量体重-单只小鼠荷瘤总和/1000（1000mm3体积设置为1g）
                                         ParamCollection pl = new ParamCollection();
-                                        pl.Clause = "MODEL_ID= '" + newRow.MODEL_ID + "' and Animal_Number = '" + newRow.ANIMAL_NUMBER + "'";
-                                        pl.Clause += " and Rn = '" + newRow.RN + "' and Pn = '" + newRow.PN + "'";
-                                        pl.Clause += " and Date_of_Update < '" + newRow.DATE_OF_UPDATE.ToString() + "'";
+                                        pl.Clause = "MODEL_ID= " + pl.AddParam(newRow.MODEL_ID) + " and Animal_Number = " + pl.AddParam(newRow.ANIMAL_NUMBER);
+                                        pl.Clause += " and Rn = " + pl.AddParam(newRow.RN) + " and Pn = " + pl.AddParam(newRow.PN);
+                                        pl.Clause += " and Date_of_Update < " + pl.AddParam(newRow.DATE_OF_UPDATE.ToString());
                                         BaseList LogData = bll.Select(pl, "Date_of_Update desc", typeof(ANIMAL_INFO_LOGS));
                                         if (LogData.Count > 0)
                                         {
@@ -3802,7 +3786,7 @@ namespace PDXmodelBase.HuData
                                                             {
                                                                 email_to1.Remove(aa[2]);
                                                             }
-                                                            email_to1.Add(aa[2], tb_email1.Select("LEADER = '" + aa[2] + "' ").CopyToDataTable());
+                                                            email_to1.Add(aa[2], tb_email1.Select("LEADER = '" + EscapeFilterValue(aa[2]) + "' ").CopyToDataTable());
                                                             break;
                                                         }
                                                     }
@@ -3810,12 +3794,12 @@ namespace PDXmodelBase.HuData
 
                                                     #region 发送给预约老鼠的项目SD
                                                     ParamCollection pls2 = new ParamCollection();
-                                                    pls2.Clause = "Animal_Number = '" + newRow.ANIMAL_NUMBER + "' and Model_ID='" + newRow.MODEL_ID + "'";
+                                                    pls2.Clause = "Animal_Number = " + pls2.AddParam(newRow.ANIMAL_NUMBER) + " and Model_ID=" + pls2.AddParam(newRow.MODEL_ID);
                                                     BaseList BookingData = bll.Select(pls2, typeof(PROJECT_BOOKING));
                                                     foreach (PROJECT_BOOKING dr in BookingData)
                                                     {
                                                         ParamCollection pl2 = new ParamCollection();
-                                                        pl2.Clause = "USER_NAME = '" + dr.SD + "'";
+                                                        pl2.Clause = "USER_NAME = " + pl2.AddParam(dr.SD);
                                                         BaseList user = bll.Select(pl2, typeof(SYS_USER));
                                                         if (user.Count > 0)
                                                         {
@@ -3844,7 +3828,7 @@ namespace PDXmodelBase.HuData
                                                             {
                                                                 email_to1.Remove(email);
                                                             }
-                                                            email_to1.Add(email, tb_email1.Select("SD = '" + dr.SD + "' ").CopyToDataTable());
+                                                            email_to1.Add(email, tb_email1.Select("SD = '" + EscapeFilterValue(dr.SD) + "' ").CopyToDataTable());
                                                         }
                                                     }
                                                     #endregion
@@ -3888,7 +3872,7 @@ namespace PDXmodelBase.HuData
                                                     {
                                                         email_to2.Remove(aa[2]);
                                                     }
-                                                    email_to2.Add(aa[2], tb_email2.Select("LEADER = '" + aa[2] + "' ").CopyToDataTable());
+                                                    email_to2.Add(aa[2], tb_email2.Select("LEADER = '" + EscapeFilterValue(aa[2]) + "' ").CopyToDataTable());
                                                     break;
                                                 }
                                             }
@@ -3898,16 +3882,16 @@ namespace PDXmodelBase.HuData
                                         {
                                             #region 发送给预约老鼠的项目SD
                                             ParamCollection pls2 = new ParamCollection();
-                                            pls2.Clause = "Animal_Number = '" + newRow.ANIMAL_NUMBER + "' and Model_ID='" + newRow.MODEL_ID + "'";
+                                            pls2.Clause = "Animal_Number = " + pls2.AddParam(newRow.ANIMAL_NUMBER) + " and Model_ID=" + pls2.AddParam(newRow.MODEL_ID);
                                             BaseList BookingData = bll.Select(pls2, typeof(PROJECT_BOOKING));
                                             foreach (PROJECT_BOOKING dr in BookingData)
                                             {
                                                 ParamCollection p3 = new ParamCollection();
-                                                p3.Clause = "REQUEST_ID ='" + dr.REQUEST_ID.ToString() + "' and Model_ID='" + dr.MODEL_ID + "' and Inoculation = ''";
+                                                p3.Clause = "REQUEST_ID =" + p3.AddParam(dr.REQUEST_ID.ToString()) + " and Model_ID=" + p3.AddParam(dr.MODEL_ID) + " and Inoculation = ''";
                                                 BaseList monitorData = bll.Select(p3,typeof(PROJECT_MONITOR));
 
                                                 ParamCollection pl2 = new ParamCollection();
-                                                pl2.Clause = "USER_NAME = '" + dr.SD + "'";
+                                                pl2.Clause = "USER_NAME = " + pl2.AddParam(dr.SD);
                                                 BaseList user = bll.Select(pl2, typeof(SYS_USER));
                                                 if (monitorData.Count>0 && user.Count > 0)
                                                 {
@@ -3933,7 +3917,7 @@ namespace PDXmodelBase.HuData
                                                     {
                                                         email_to2.Remove(email);
                                                     }
-                                                    email_to2.Add(email, tb_email2.Select("SD = '" + dr.SD + "' ").CopyToDataTable());
+                                                    email_to2.Add(email, tb_email2.Select("SD = '" + EscapeFilterValue(dr.SD) + "' ").CopyToDataTable());
                                                 }
                                             }
                                             #endregion
@@ -3945,7 +3929,7 @@ namespace PDXmodelBase.HuData
                                     else
                                     {
                                         ParamCollection p1 = new ParamCollection();
-                                        p1.Clause = "MODEL_ID= '" + MODEL_ID + "' and Current_Project_Number = 'No live animals'";
+                                        p1.Clause = "MODEL_ID= " + p1.AddParam(MODEL_ID) + " and Current_Project_Number = 'No live animals'";
                                         BaseList nolive = bll.Select(p1, typeof(ANIMAL_INFO));
                                         if (nolive.Count > 0)
                                         {
@@ -4631,9 +4615,9 @@ namespace PDXmodelBase.HuData
                                 {
                                     #region
                                     ParamCollection paralist = new ParamCollection();
-                                    paralist.Clause = "MODEL_ID= '" + MODEL_ID + "' and Animal_Number = '" + cells[i, 0].StringValue + "'";
+                                    paralist.Clause = "MODEL_ID= " + paralist.AddParam(MODEL_ID) + " and Animal_Number = " + paralist.AddParam(cells[i, 0].StringValue);
                                     DateTime last_date =  cells[i, 2].StringValue == "" ? DateTime.MinValue : DateTime.Parse(cells[i, 2].StringValue);
-                                    paralist.Clause += " and Date_of_Update = '" + last_date + "'";
+                                    paralist.Clause += " and Date_of_Update = " + paralist.AddParam(last_date.ToString());
                                     BaseList animaData = bll.Select(paralist, typeof(ANIMAL_INFO_LOGS));
 
                                     if (animaData.Count > 0)
@@ -4765,13 +4749,21 @@ namespace PDXmodelBase.HuData
 
   
 
+        /// <summary>
+        /// 转义 DataTable.Select 过滤表达式中的字符串值（单引号加倍）
+        /// </summary>
+        private static string EscapeFilterValue(string value)
+        {
+            return (value ?? "").Replace("'", "''");
+        }
+
         private ParamCollection queryAI(ArrayList HaveModel_abbr)
         {
             ParamCollection paraList = new ParamCollection();
             string Clause = "";
             foreach (string id in HaveModel_abbr)
             {
-                Clause += " OR MODEL_ID like ('" + id + "%')";
+                Clause += " OR MODEL_ID like (" + paraList.AddParam(id + "%") + ")";
             }
             if (Clause.Length > 3)
             {
@@ -4786,7 +4778,7 @@ namespace PDXmodelBase.HuData
             string Clause = "";
             string column = "";
             column = PDXMODEL_INFO.MODEL_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} = '{2}')", PDXMODEL_INFO.TABLE_NAME, column, modelID);
+            Clause += string.Format("AND ({0}.{1} = {2})", PDXMODEL_INFO.TABLE_NAME, column, paraList.AddParam(modelID));
 
             if (Clause.Length > 3)
             {
@@ -4803,22 +4795,14 @@ namespace PDXmodelBase.HuData
             column = PDXMODEL_INFO.MODEL_CATEGORY_FIELD;
             Clause += string.Format("AND ({0}.{1} = 'Fit for efficacy')", PDXMODEL_INFO.TABLE_NAME, column);
 
-            string ids2 = "";
-            foreach (string id in HaveModel_abbr)
-            {
-                ids2 += "'" + id + "',";
-            }
+            string ids2 = HaveModel_abbr.Count > 0 ? paraList.AddInParams(HaveModel_abbr.Cast<string>()) : "";
             column = PDXMODEL_INFO.CANCER_TYPE_ABBR_FIELD;
-            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids2.TrimEnd(','));
+            Clause += string.Format("AND ({0}.{1} in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids2);
 
-            string ids = "";
-            foreach (string id in HaveModel)
-            {
-                ids += "'" + id + "',";
-            }
+            string ids = HaveModel.Count > 0 ? paraList.AddInParams(HaveModel.Cast<string>()) : "";
 
             column = PDXMODEL_INFO.MODEL_ID_FIELD;
-            Clause += string.Format("AND ({0}.{1} not in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids.TrimEnd(','));
+            Clause += string.Format("AND ({0}.{1} not in ({2}) )", PDXMODEL_INFO.TABLE_NAME, column, ids);
 
             if (Clause.Length > 3)
             {
@@ -4828,72 +4812,22 @@ namespace PDXmodelBase.HuData
             return paraList;
         }
 
+        /// <summary>
+        /// 保存上传文件（白名单 xls/xlsx/csv、校验文件头，存到网站目录外）；为兼容原逻辑仍以 .csv 扩展名保存
+        /// </summary>
         public string updateInfo2(HttpContext context)
         {
             HttpPostedFile oFile = context.Request.Files["FileUpload2"];//获取上传的文件
-
-            string tablename = context.Request.Form["Tablename"];
-            Stream fs = oFile.InputStream;
-
-            byte[] by = new byte[oFile.InputStream.Length];//分块读取
-
-            string folderPath = context.Server.MapPath("~/UploadUser/");
-            string filePath = folderPath + DateTime.Now.ToString("yyyyMMddhhmmssfff") + ".csv";
-            if (!Directory.Exists(folderPath))
-            {
-                Directory.CreateDirectory(folderPath);
-            }
-
-            FileStream fStream = new FileStream(filePath, FileMode.Create);
-            int osize = fs.Read(by, 0, by.Length);
-
-            while (osize > 0)
-            {
-                if (osize > 0)
-                {
-                    fStream.Write(by, 0, osize);
-                }
-                osize = fs.Read(by, 0, by.Length);
-            }
-            fStream.Close();
-            fStream.Dispose();
-
-            return filePath;
-
+            return SafeUpload.SaveSpreadsheet(oFile, "UploadUser", ".csv");
         }
 
+        /// <summary>
+        /// 保存上传文件（白名单 xls/xlsx/csv、校验文件头，存到网站目录外）；为兼容原逻辑仍以 .csv 扩展名保存
+        /// </summary>
         public string updateInfo(HttpContext context)
         {
             HttpPostedFile oFile = context.Request.Files["FileUpload"];//获取上传的文件
-
-            string tablename = context.Request.Form["Tablename"];
-            Stream fs = oFile.InputStream;
-
-            byte[] by = new byte[oFile.InputStream.Length];//分块读取
-
-            string folderPath = context.Server.MapPath("~/UploadUser/");
-            string filePath = folderPath + DateTime.Now.ToString("yyyyMMddhhmmssfff") + ".csv";
-            if (!Directory.Exists(folderPath))
-            {
-                Directory.CreateDirectory(folderPath);
-            }
-
-            FileStream fStream = new FileStream(filePath, FileMode.Create);
-            int osize = fs.Read(by, 0, by.Length);
-
-            while (osize > 0)
-            {
-                if (osize > 0)
-                {
-                    fStream.Write(by, 0, osize);
-                }
-                osize = fs.Read(by, 0, by.Length);
-            }
-            fStream.Close();
-            fStream.Dispose();
-
-            return filePath;
-
+            return SafeUpload.SaveSpreadsheet(oFile, "UploadUser", ".csv");
         }
 
         public bool IsReusable

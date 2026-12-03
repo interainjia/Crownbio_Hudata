@@ -53,18 +53,19 @@ namespace PDXmodelBase.HuData
                 string a_num = context.Request["a_num"].ToString();
               
                 ParamCollection paralist = new ParamCollection();
-                paralist.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + " = '" + mid + "' and DURATION > 0";
+                paralist.Clause = ANIMAL_INFO_LOGS.MODEL_ID_FIELD + " = " + paralist.AddParam(mid) + " and DURATION > 0";
                 if (a_num != "")
                 {
-                    string ids = "";
+                    List<string> idList = new List<string>();
                     foreach (string a in a_num.Split(','))
                     {
                         if (a != "")
                         {
-                            ids += "'" + a + "',";
+                            idList.Add(a);
                         }
                     }
-                    paralist.Clause += string.Format("AND ({0}.{1} in ({2}) )", ANIMAL_INFO_LOGS.TABLE_NAME, "ANIMAL_NUMBER", ids.TrimEnd(','));
+                    string ids = idList.Count > 0 ? paralist.AddInParams(idList) : "";
+                    paralist.Clause += string.Format("AND ({0}.{1} in ({2}) )", ANIMAL_INFO_LOGS.TABLE_NAME, "ANIMAL_NUMBER", ids);
                 }
 
                 BaseList data = bll.Select(paralist, typeof(ANIMAL_INFO_LOGS));

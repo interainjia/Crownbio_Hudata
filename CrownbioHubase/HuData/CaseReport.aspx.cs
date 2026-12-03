@@ -178,7 +178,7 @@ namespace PDXmodelBase.HuData
                 DataTable mdata = (DataTable)Session["dgModelInfo"];
                 foreach (DataRow dr in mdata.Rows)
                 {
-                    mids += "'" + dr["MODEL_ID"] + "',";
+                    mids += "'" + Convert.ToString(dr["MODEL_ID"]).Replace("'", "''") + "',";
                 }
 
                 DataTable dtAll = new DataTable();
