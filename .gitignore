@@ -172,3 +172,4 @@ CrownbioHubase/UploadUser/
 
 # 发布包（本地打包上传服务器用，不提交）
 wwwroot.zip
+wwwroot.baseline.json
