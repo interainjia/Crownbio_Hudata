@@ -5,6 +5,28 @@
 
 安全加固的背景和原因见 `Deploy/Security/SECURITY-HARDENING.md`。本文只写“做什么、怎么做”。
 
+## 一键执行脚本
+
+第 1、2、4 节（目录与权限、Web.config 的 UploadRoot 和日志路径、归档旧目录、移动日志）已合成脚本 `Deploy/Security/Server-PostDeploy.ps1`。
+把整个 `Deploy\Security` 目录复制到服务器，用**管理员身份**的 PowerShell 执行：
+
+```powershell
+cd <复制到的目录>\Security
+# 如提示“禁止运行脚本”：Set-ExecutionPolicy -Scope Process Bypass
+
+# 1) 先检查：只显示将要做的改动，不修改任何东西
+.\Server-PostDeploy.ps1
+
+# 2) 确认无误后执行（-RemoveUsersAcl 去掉上传/日志目录继承的 Users 权限；-BaseUrl 时最后自动运行复查）
+.\Server-PostDeploy.ps1 -Apply -RemoveUsersAcl -BaseUrl https://<站点地址> -Baseline <路径>\wwwroot.baseline.json
+```
+
+- 路径不同时用参数指定：`-SitePath`、`-UploadRoot`、`-LogDir`、`-ArchiveDir`、`-AppPool`。
+- 第一步先做 WebShell 扫描，发现可疑文件会立即停止，不做任何改动。
+- 修改 Web.config 前自动备份为 `Web.config.bak-<时间>`，只改 UploadRoot 和 log4net 路径两处，其余内容不变。
+- 可重复执行，已完成的步骤会跳过；执行记录保存在 `<日志目录>\PostDeploy-<时间>.log`。
+- 第 3 节 IIS 设置和第 5 节数据库仍需手工完成。
+
 ---
 
 ## 0. 环境约定

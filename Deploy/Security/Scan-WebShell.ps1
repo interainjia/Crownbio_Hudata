@@ -132,7 +132,8 @@ if ($Baseline) {
     foreach ($k in $now.Keys) {
         if (-not $base.ContainsKey($k)) { Add-Finding 'NewFileSinceBaseline' (Join-Path $rootMain $k) 'not in baseline' }
         elseif ($base[$k] -ne $now[$k]) {
-            # Web.config 在服务器上本来就与发布包不同，单独提示
+            # 根目录 Web.config 在服务器上本来就与发布包不同（连接字符串、UploadRoot 等），不计为问题
+            if ($k -eq 'Web.config') { Write-Host "Note: Web.config differs from baseline (expected on server)."; continue }
             Add-Finding 'ModifiedSinceBaseline' (Join-Path $rootMain $k) 'hash differs'
         }
     }
