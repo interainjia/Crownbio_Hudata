@@ -169,3 +169,6 @@ HudataUploads/
 
 # 旧版网站目录内的用户上传文件（现上传到网站目录外的 UploadRoot），不要提交到仓库
 CrownbioHubase/UploadUser/
+
+# 发布包（本地打包上传服务器用，不提交）
+wwwroot.zip
