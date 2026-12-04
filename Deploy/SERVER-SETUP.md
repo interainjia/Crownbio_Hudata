@@ -207,5 +207,6 @@ Move-Item D:\HuData\wwwroot\ServerLog.txt D:\HuData\Logs\
 | 2026-12-03 | 新增 `Deploy/Security/Server-PostDeploy.ps1`（第 1、2、4 节一键执行脚本） | 仓库 | 已完成 |
 | 2026-12-03 | 服务器上运行 `Verify-Deployment.ps1`（并从另一台机器再运行一次“详细错误页”检查）；在 Revival 页面导入 Excel，确认写入 `HudataUploads	empFile` | 服务器 | 待确认 |
 | 2026-12-03 | `DB-Audit.sql` 配置为每周执行的 SQL Agent 作业 | 数据库 | 待确认 |
+| 2026-12-04 | 发布版本（Release，19:29 打包）：界面美化（登录页动态背景、Sign In With Microsoft、Header/Footer/菜单、MyCrown 图标、内容区/表格/Loading 样式）；发布包 WebShell 扫描通过，更新基线 `wwwroot.baseline.json`；已部署到服务器 | 本地 + 服务器 | 已完成（用户确认） |
 
 执行完“待确认”的项后，请把状态改为“已完成”并写上日期。
