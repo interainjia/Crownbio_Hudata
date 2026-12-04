@@ -1,4 +1,20 @@
-﻿# 2026.12.02
+﻿# 2026.12.04
+
+## 界面美化（按《通用 UI 美化规范》第 1–6 项）
+
+参照 MyCrown 首页 / 登录页配色（深蓝 #003057 / 蓝 #00527c / 青 #00838f，主按钮橙色渐变），与 LVPD 改版风格一致。只改外观，表单字段、按钮事件、接口均未改动。
+
+- **登录页**（`HuData/Login.aspx`，新增 `Common/css/hd-login.css`、`Common/js/hd-login-bg.js`）：动态背景（渐变底色 + 光晕 + 星点闪烁 + 飘落粒子，系统开启“减少动画”时关闭）；白色圆角卡片；`Sign In With Azure` 改为 `Sign In With Microsoft`；`Log In` 按钮改为橙色渐变（原为 type 缺省的文本框，改为 type="button"，点击逻辑不变）；Remember Me / Forgot / Register 链接重新排版。表单 id、登录逻辑不变
+- **注册 / 找回密码**（`Register.aspx`、`Forget.aspx`）：同登录页的动态背景和卡片；Submit 渐变主按钮，Reset / Back 描边次按钮；修正 Forget 页 Logo 路径（原 `../../images` 指向网站目录外）
+- **主框架**（`HuData/index.aspx`，新增 `Common/css/hd-layout.css`）：Header 改为深蓝→青渐变 + 光晕星点，Logo 白色，菜单文字浅青、悬停/当前项高亮；各下拉菜单及二级菜单（Model Validation Status）字号、字重、颜色、间距统一；标签页区域改为圆角卡片；新增 Footer，位于标签页区域下方、不固定（不是 position:fixed，不遮挡内容）；标签页高度按 Header 与 Footer 之间的可用高度计算，窗口缩放时自动调整
+- **Favicon**：换成 MyCrown 图标（`images/favicon.svg`、`favicon.ico`、`apple-touch-icon.png`，网站根目录也放一份 `favicon.ico`），所有页面引用（原 `images/favicon.svg` 不存在）
+- **内容区**（新增 `Common/css/hd-theme.css`、`Common/js/hd-theme.js`，各业务页面 `</head>` 前引用）：表单表格（tb1）、输入框、combobox/datebox、easyui 按钮、折叠面板、页内标签页、datagrid 表头/行/选中/分页/工具栏、弹窗、右键菜单、日历、进度条统一配色与圆角阴影；Search / Save / Submit / OK 等主按钮橙色渐变，其余按钮浅色描边。只改颜色、圆角、阴影，不改 easyui 组件尺寸
+- **加载中效果**：datagrid 加载提示改为 `Loading data` + 省略号逐个跳出 + 青色方块上下浮动 + 底部进度条来回滚动；showLoading 插件（Register / Forget / Users 等）同样样式；减少动画模式下关闭
+- 用户可见的提示文字 `Sign In With Azure` 统一改为 `Sign In With Microsoft`（`BLLRemote/System/ObjectBLL.cs` `CrownbioUseAzureMsg`、`userLogin.ashx.cs`、`Register.aspx`），需重新编译 BLLRemote
+- `PDXmodelBase.csproj` 加入新增的样式、脚本、图标文件（发布时才会带上）
+
+---
+# 2026.12.02
 
 ## 安全加固：SQL 参数化、上传接口加固、统一登录校验、删除旧页面、WebShell 扫描与发布复查
 
