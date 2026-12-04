@@ -25,6 +25,11 @@
     <link rel="stylesheet" type="text/css" href="../Common/css/Button.css" />
     <script type='text/javascript' src='/site_media/HuData/Husbandry.js'></script>
     <script type='text/javascript' src='/site_media/HuData/export.js'></script>
+    <link rel="icon" href="../images/favicon.ico?v=20261204" sizes="32x32" />
+    <link rel="icon" href="../images/favicon.svg?v=20261204" type="image/svg+xml" />
+    <!-- 统一界面样式（Common/css/hd-theme.css），放在最后以覆盖旧样式 -->
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-theme.css?v=20261204" />
+    <script type="text/javascript" src="../Common/js/hd-theme.js?v=20261204"></script>
 </head>
   <script type="text/javascript">
       $(function () {

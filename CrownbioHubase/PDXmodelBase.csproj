@@ -220,6 +220,15 @@
     <Content Include="Common\FAQ\Portal\company.png" />
     <Content Include="Common\FAQ\Portal\main.css" />
     <Content Include="Common\css\buttons3.css" />
+    <Content Include="Common\css\hd-layout.css" />
+    <Content Include="Common\css\hd-login.css" />
+    <Content Include="Common\css\hd-theme.css" />
+    <Content Include="Common\js\hd-login-bg.js" />
+    <Content Include="Common\js\hd-theme.js" />
+    <Content Include="favicon.ico" />
+    <Content Include="images\apple-touch-icon.png" />
+    <Content Include="images\favicon.ico" />
+    <Content Include="images\favicon.svg" />
     <Content Include="Common\css\FAQmain.css" />
     <Content Include="Common\easyui-1.3.2\api\accordion.html" />
     <Content Include="Common\easyui-1.3.2\api\api\Base\Documentation.html" />

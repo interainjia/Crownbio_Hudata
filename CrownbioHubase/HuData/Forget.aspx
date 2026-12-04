@@ -8,7 +8,6 @@
     <meta name="referrer" content="no-referrer" />
     <title>Reset Password</title>
     <link href="../Common/waiting/showLoading.css" rel="stylesheet" media="screen" />
-    <link rel="shortcut icon" href="../images/favicon.svg" />
 	<link rel="stylesheet" type="text/css" href="../Common/easyui-1.2.5/themes/icon.css" />
 	<link rel="stylesheet" type="text/css" href="../Common/easyui-1.2.5/demo/demo.css" />
     <link rel="stylesheet" type="text/css" href="../Common/easyui-1.2.5/themes/default/easyui.css" />
@@ -194,25 +193,33 @@ input[type=checkbox]{ width: 20px; margin: 0; display: inline-block; }
             return v;
         }
     </script>
+    <link rel="icon" href="../images/favicon.ico?v=20261204" sizes="32x32" />
+    <link rel="icon" href="../images/favicon.svg?v=20261204" type="image/svg+xml" />
+    <!-- 统一界面样式 + 登录类页面动态背景、卡片 -->
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-theme.css?v=20261204" />
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-login.css?v=20261204" />
 </head>
-<body>
-<div >
-    <div style="text-align:center;">
-
-<div class="head_bg">
-        	<div class="head_logo">
-             <%--<asp:Image ID="Image1" ImageAlign="Left" runat="server" ImageUrl="../images/logoleft.jpg"  Height="45px" Width="120px"/>--%>
-			<img src="../../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" class="crown-logo" />
-            </div>
-        </div>
-</div>
+<body class="hd-auth">
+    <!-- 动态背景（同登录页） -->
+    <div class="lb-bg" aria-hidden="true">
+        <div class="lb-glow lb-glow-1"></div>
+        <div class="lb-glow lb-glow-2"></div>
+        <div class="lb-glow lb-glow-3"></div>
+        <div class="lb-glow lb-glow-4"></div>
+        <div class="lb-particles" id="lbParticles"></div>
+    </div>
+<div class="hd-auth-wrap">
+  <div class="hd-card hd-card-wide" style="width: 680px;">
+    <div class="hd-card-logo">
+        <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" alt="Crown Bioscience" />
+    </div>
     <form id="form1" runat="server">
-    
-    <div style="text-align:center;margin:0 auto; padding-top:30px;width: 800px; height: 600px;" id="activity_pane">
+
+    <div style="margin:0 auto; width: 100%;" id="activity_pane">
        <%-- 第一步：输入邮箱，发送重置链接 --%>
        <table id="request-pane" width="100%" border="0" align="center" cellpadding="0" cellspacing="1" class="tb1">
        <tr>
-            <td style="background-color:rgb(255, 255, 255);text-align:center; font-size: large; font-weight: bolder; color: #FF9900;" 
+            <td class="hd-form-title" 
                 colspan="2">Forgot Your Password?</td>  
        </tr>
 		
@@ -231,7 +238,7 @@ input[type=checkbox]{ width: 20px; margin: 0; display: inline-block; }
             </td>
             <td class="td_right">
              <input id="forgot" type="button" value="Submit" onclick="forgot_click()" class="button orange"/>
-               <input id="back" type="button" value="Back" class="button orange"  onclick="javascript:history.go(-1);"/>
+               <input id="back" type="button" value="Back" class="button orange hd-secondary"  onclick="javascript:history.go(-1);"/>
             </td>
         </tr>
         </table>
@@ -239,7 +246,7 @@ input[type=checkbox]{ width: 20px; margin: 0; display: inline-block; }
        <%-- 第二步：从邮件链接打开（?token=...），设置新密码 --%>
        <table id="reset-pane" style="display:none;" width="100%" border="0" align="center" cellpadding="0" cellspacing="1" class="tb1">
        <tr>
-            <td style="background-color:rgb(255, 255, 255);text-align:center; font-size: large; font-weight: bolder; color: #FF9900;"
+            <td class="hd-form-title"
                 colspan="2">Choose a New Password</td>
        </tr>
        <tr>
@@ -261,7 +268,9 @@ input[type=checkbox]{ width: 20px; margin: 0; display: inline-block; }
        <div id="reset-invalid" style="display:none; color:#c00; font-size:16px; margin:20px;"></div>
 	</div>
     </form>
-
-    </div>
+  </div>
+</div>
+    <div class="lb-footer">&copy; <%= DateTime.Now.Year %> Crown Bioscience Inc. All rights reserved.</div>
+    <script type="text/javascript" src="../Common/js/hd-login-bg.js?v=20261204"></script>
 </body>
 </html>

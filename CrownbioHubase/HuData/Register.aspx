@@ -7,7 +7,6 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>User Registration</title>
     <link href="../Common/waiting/showLoading.css" rel="stylesheet" media="screen" />
-    <link rel="shortcut icon" href="../images/favicon.svg" />
 	<link rel="stylesheet" type="text/css" href="../Common/easyui-1.2.5/themes/icon.css" />
 	<link rel="stylesheet" type="text/css" href="../Common/easyui-1.2.5/demo/demo.css" />
     <link rel="stylesheet" type="text/css" href="../Common/easyui-1.2.5/themes/default/easyui.css" />
@@ -222,17 +221,31 @@
             return v;
         }
     </script>
+    <link rel="icon" href="../images/favicon.ico?v=20261204" sizes="32x32" />
+    <link rel="icon" href="../images/favicon.svg?v=20261204" type="image/svg+xml" />
+    <!-- 统一界面样式 + 登录类页面动态背景、卡片 -->
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-theme.css?v=20261204" />
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-login.css?v=20261204" />
 </head>
-<body>
-    <div>
-        <div style="text-align: center">
-            <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" style="width: 300px" alt="" />
+<body class="hd-auth">
+    <!-- 动态背景（同登录页） -->
+    <div class="lb-bg" aria-hidden="true">
+        <div class="lb-glow lb-glow-1"></div>
+        <div class="lb-glow lb-glow-2"></div>
+        <div class="lb-glow lb-glow-3"></div>
+        <div class="lb-glow lb-glow-4"></div>
+        <div class="lb-particles" id="lbParticles"></div>
+    </div>
+    <div class="hd-auth-wrap">
+      <div class="hd-card hd-card-wide">
+        <div class="hd-card-logo">
+            <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" alt="Crown Bioscience" />
         </div>
         <form id="form1" runat="server">
-            <div style="text-align: center; margin: 0 auto; padding-top: 30px; width: 800px; height: 600px;" id="activity_pane">
+            <div style="margin: 0 auto; width: 100%;" id="activity_pane">
                 <table width="100%" border="0" align="center" cellpadding="0" cellspacing="1" class="tb1">
                     <tr>
-                        <td style="background-color: rgb(255, 255, 255); text-align: center; font-size: large; font-weight: bolder; color: #FF9900;"
+                        <td class="hd-form-title"
                             colspan="2">User Registration</td>
                     </tr>
 
@@ -259,7 +272,7 @@
                    
                     <tr id="crownbio-pwd-tip" style="display: none;">
                         <td class="td_left">Password:&nbsp;</td>
-                        <td class="td_right">Not required for CrownBio accounts. Your password is managed by Azure AD, please log in with Sign In With Azure.</td>
+                        <td class="td_right">Not required for CrownBio accounts. Your password is managed by Azure AD, please log in with Sign In With Microsoft.</td>
                     </tr>
                     <tr class="pwd-row">
                         <td class="td_left">Password:<span style="color: Red">*</span>&nbsp;</td>
@@ -547,7 +560,7 @@
                         <td class="td_left"></td>
                         <td class="td_right">
                             <input id="register" type="button" value="SUBMIT" onclick="register_click()" class="button orange" />
-                            <input id="reset" type="reset" value="RESET" class="button orange" />
+                            <input id="reset" type="reset" value="RESET" class="button orange hd-secondary" />
                         </td>
                     </tr>
                     <tr>
@@ -560,7 +573,9 @@
                 </table>
             </div>
         </form>
-
+      </div>
     </div>
+    <div class="lb-footer">&copy; <%= DateTime.Now.Year %> Crown Bioscience Inc. All rights reserved.</div>
+    <script type="text/javascript" src="../Common/js/hd-login-bg.js?v=20261204"></script>
 </body>
 </html>

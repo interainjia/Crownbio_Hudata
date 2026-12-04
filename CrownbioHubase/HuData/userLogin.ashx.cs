@@ -137,7 +137,7 @@ namespace PDXmodelBase.HuData
             }
         }
 
-        private const string CrownbioPasswordMsg = "The password of a CrownBio account is managed by Azure AD. Please use Sign In With Azure, or reset your password at https://password.crownbio.com.";
+        private const string CrownbioPasswordMsg = "The password of a CrownBio account is managed by Azure AD. Please use Sign In With Microsoft, or reset your password at https://password.crownbio.com.";
 
         private const string PasswordRuleMsg = "Your password must contain at least 6 characters and be consist of both numbers and letters, e.g. Crown01. The password is case sensitive.";
 
@@ -218,7 +218,7 @@ namespace PDXmodelBase.HuData
                 //Body.Append("Password: " + DEncryptHelper.Decrypt(row.USER_PWD) + "\r\n\r\n");
                 // 冠科员工只能用 Sign In With Azure 登录
                 Body.Append(IsCrownbioEmail(row.EMAIL)
-                    ? "Please log in with Sign In With Azure to access the database.\r\n\r\n"
+                    ? "Please log in with Sign In With Microsoft to access the database.\r\n\r\n"
                     : "Login using your username and password is required to access the database.\r\n\r\n");
                 Body.Append("Happy HuDataing!\r\n\r\n");
                 Body.Append("The Administrator");

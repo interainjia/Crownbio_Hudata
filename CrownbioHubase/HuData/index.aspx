@@ -1,7 +1,7 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="index.aspx.cs" Inherits="PDXmodelBase.HuData.index" %>
 
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="hd-main-html">
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
@@ -9,36 +9,46 @@
     <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
     <meta name="description" content="" />
     <meta name="author" content="" />
-    <link rel="shortcut icon" href="../images/favicon.svg" />
+    <link rel="icon" href="../images/favicon.ico?v=20261204" sizes="32x32" />
+    <link rel="icon" href="../images/favicon.svg?v=20261204" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../images/apple-touch-icon.png?v=20261204" />
     <title>Crownbio HuData</title>
     <!-- Bootstrap core CSS -->
     <link href="../Common/bootstrap-3.3.5-dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="../Common/bootstrap-3.3.5-dist/css/bootstrap_header.css" rel="stylesheet" />
     <link rel="stylesheet" type="text/css" href="../Common/easyui-1.3.2/themes/bootstrap/easyui.css" />
     <link rel="stylesheet" type="text/css" href="../site_media/HuData/css/crownbio.css" />
+    <!-- 头部、菜单、标签页、页脚样式 -->
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-layout.css?v=20261204" />
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
     <!--[if lt IE 9]>
       <script src="//cdn.bootcss.com/html5shiv/3.7.2/html5shiv.min.js"></script>
       <script src="//cdn.bootcss.com/respond.js/1.4.2/respond.min.js"></script>
     <![endif]-->
 </head>
-<body style="padding-top: 50px;">
+<body class="hd-main">
     <%-- <div id="north" region="north" border="false" runat="server">--%>
-    <!-- Fixed navbar -->
-    <nav class="navbar navbar-default navbar-fixed-top">
+    <!-- 头部导航 -->
+    <nav class="navbar navbar-default hd-header">
+        <!-- 头部背景：光晕 + 星点（星点由页面底部脚本生成） -->
+        <div class="hd-fx" aria-hidden="true">
+            <div class="hd-glow hd-glow-1"></div>
+            <div class="hd-glow hd-glow-2"></div>
+            <div class="hd-glow hd-glow-3"></div>
+        </div>
         <div class="container">
             <div class="navbar-header">
-                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
-                    <span class="sr-only">Toggle navigation</span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
-                <div style="font-size: 30px">
-                    <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" class="crown-logo" style="height: 50px;" alt="" />
-                    <span style="color: #056A7B;font-weight:600;">HuData<sup>®</sup></span>
+                <div class="hd-brand">
+                    <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" class="crown-logo" alt="Crown Bioscience" />
+                    <span class="hd-title">HuData<sup>®</sup></span>
                 </div>
             </div>
+            <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+            </button>
             <div id="navbar" class="navbar-collapse collapse">
                 <ul id="Nav_actve" class="nav navbar-nav">
                     <li class="dropdown">
@@ -95,7 +105,7 @@
                 </ul>
                 <ul class="nav navbar-nav navbar-right">
                     <li class="dropdown">
-                        <a href="javascript:void();" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">User<span class="caret"></span></a>
+                        <a href="javascript:void();" class="dropdown-toggle hd-user-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"><span class="hd-avatar" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 1.5c-3 0-5.5 1.5-5.5 3.5v1h11v-1c0-2-2.5-3.5-5.5-3.5z"/></svg></span>User<span class="caret"></span></a>
                         <ul class="dropdown-menu">
                             <% =IsUsers%>
                             <li><a id="ChangeUser" href="javascript:void(0);" onclick="addTab('User Information','ChangeUsers.aspx')">
@@ -192,8 +202,40 @@
         </ul>
     </div>--%>
 
-    <div class="easyui-tabs" fit="true" border="false" id="tt">
+    <div id="hd-tabs-wrap">
+        <div class="easyui-tabs" fit="true" border="false" id="tt">
+        </div>
     </div>
+    <!-- 页脚：在标签页区域下方，不固定 -->
+    <footer class="hd-footer">
+        <div class="hd-footer-spacer"></div>
+        <div class="hd-footer-text">&copy; <%= DateTime.Now.Year %> Crown Bioscience Inc. All rights reserved.</div>
+        <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" alt="Crown Bioscience" />
+    </footer>
+    <script type="text/javascript">
+        // 头部星点；窗口大小变化时标签页跟随容器大小
+        (function () {
+            var fx = document.querySelector('.hd-header .hd-fx');
+            if (fx) {
+                for (var i = 0; i < 22; i++) {
+                    var s = document.createElement('span');
+                    s.className = 'hd-star';
+                    var size = 1.5 + Math.random() * 1.8;
+                    s.style.width = s.style.height = size + 'px';
+                    s.style.left = (Math.random() * 100) + '%';
+                    s.style.top = (8 + Math.random() * 84) + '%';
+                    s.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+                    s.style.animationDelay = (-Math.random() * 5) + 's';
+                    fx.appendChild(s);
+                }
+            }
+            var timer = null;
+            $(window).resize(function () {
+                clearTimeout(timer);
+                timer = setTimeout(function () { $('#tt').tabs('resize'); }, 60);
+            });
+        })();
+    </script>
     <div id="mm" class="easyui-menu" style="width: 150px; display: none;">
         <div id="mm-tabclose">
             tab close

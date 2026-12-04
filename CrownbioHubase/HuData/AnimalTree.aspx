@@ -58,6 +58,11 @@
 .ztree li span.button.icon05{margin:0; background: url(/site_media/zTree/css/zTreeStyle/img/diy/7.png) no-repeat scroll 0 0 transparent; vertical-align:top; *vertical-align:middle}
 .ztree li span.button.icon06{margin:0; background: url(/site_media/zTree/css/zTreeStyle/img/diy/8.png) no-repeat scroll 0 0 transparent; vertical-align:top; *vertical-align:middle}
 	</style>
+    <link rel="icon" href="../images/favicon.ico?v=20261204" sizes="32x32" />
+    <link rel="icon" href="../images/favicon.svg?v=20261204" type="image/svg+xml" />
+    <!-- 统一界面样式（Common/css/hd-theme.css），放在最后以覆盖旧样式 -->
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-theme.css?v=20261204" />
+    <script type="text/javascript" src="../Common/js/hd-theme.js?v=20261204"></script>
 </head>
 <!-- end blockhead-->
 <body>

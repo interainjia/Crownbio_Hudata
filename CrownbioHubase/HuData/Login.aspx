@@ -37,359 +37,8 @@
             }
         });
     </script>
-    <style type="text/css">
-        html, body {
-            height: 100%;
-        }
-
-
-
-        body {
-            font: 12px 'Lucida Sans Unicode', 'Trebuchet MS', Arial, Helvetica;
-            margin: 0;
-            background-color: #d9dee2;
-            background-image: -webkit-gradient(linear, left top, left bottom, from(#ebeef2), to(#d9dee2));
-            background-image: -webkit-linear-gradient(top, #ebeef2, #d9dee2);
-            background-image: -moz-linear-gradient(top, #ebeef2, #d9dee2);
-            background-image: -ms-linear-gradient(top, #ebeef2, #d9dee2);
-            background-image: -o-linear-gradient(top, #ebeef2, #d9dee2);
-            background-image: linear-gradient(top, #ebeef2, #d9dee2);
-        }
-
-
-
-        /*--------------------*/
-
-
-
-        #login {
-            background-color: #fff;
-            background-image: -webkit-gradient(linear, left top, left bottom, from(#fff), to(#eee));
-            background-image: -webkit-linear-gradient(top, #fff, #eee);
-            background-image: -moz-linear-gradient(top, #fff, #eee);
-            background-image: -ms-linear-gradient(top, #fff, #eee);
-            background-image: -o-linear-gradient(top, #fff, #eee);
-            background-image: linear-gradient(top, #fff, #eee);
-            height: auto;
-            width: 400px;
-            margin: -150px 0 0 -230px;
-            padding: 30px;
-            position: absolute;
-            top: 300px;
-            left: 50%;
-            z-index: 0;
-            -moz-border-radius: 3px;
-            -webkit-border-radius: 3px;
-            border-radius: 3px;
-            -webkit-box-shadow: 0 0 2px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, .2), 0 3px 0 #fff, 0 4px 0 rgba(0, 0, 0, .2), 0 6px 0 #fff, 0 7px 0 rgba(0, 0, 0, .2);
-            -moz-box-shadow: 0 0 2px rgba(0, 0, 0, 0.2), 1px 1px 0 rgba(0, 0, 0, .1), 3px 3px 0 rgba(255, 255, 255, 1), 4px 4px 0 rgba(0, 0, 0, .1), 6px 6px 0 rgba(255, 255, 255, 1), 7px 7px 0 rgba(0, 0, 0, .1);
-            box-shadow: 0 0 2px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, .2), 0 3px 0 #fff, 0 4px 0 rgba(0, 0, 0, .2), 0 6px 0 #fff, 0 7px 0 rgba(0, 0, 0, .2);
-        }
-
-
-
-            #login:before {
-                content: '';
-                position: absolute;
-                z-index: -1;
-                border: 1px dashed #ccc;
-                top: 5px;
-                bottom: 5px;
-                left: 5px;
-                right: 5px;
-                -moz-box-shadow: 0 0 0 1px #fff;
-                -webkit-box-shadow: 0 0 0 1px #fff;
-                box-shadow: 0 0 0 1px #fff;
-            }
-
-
-
-        /*--------------------*/
-
-
-
-        h1 {
-            text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0px 2px 0 rgba(0, 0, 0, .5);
-            text-transform: uppercase;
-            text-align: center;
-            color: #666;
-            margin: 0 0 10px 0;
-            letter-spacing: 4px;
-            font: normal 26px/1 Verdana, Helvetica;
-            position: relative;
-        }
-
-
-
-            h1:after, h1:before {
-                background-color: #777;
-                content: "";
-                height: 1px;
-                position: absolute;
-                top: 15px;
-                width: 120px;
-            }
-
-
-
-            h1:after {
-                background-image: -webkit-gradient(linear, left top, right top, from(#777), to(#fff));
-                background-image: -webkit-linear-gradient(left, #777, #fff);
-                background-image: -moz-linear-gradient(left, #777, #fff);
-                background-image: -ms-linear-gradient(left, #777, #fff);
-                background-image: -o-linear-gradient(left, #777, #fff);
-                background-image: linear-gradient(left, #777, #fff);
-                right: 0;
-            }
-
-
-
-            h1:before {
-                background-image: -webkit-gradient(linear, right top, left top, from(#777), to(#fff));
-                background-image: -webkit-linear-gradient(right, #777, #fff);
-                background-image: -moz-linear-gradient(right, #777, #fff);
-                background-image: -ms-linear-gradient(right, #777, #fff);
-                background-image: -o-linear-gradient(right, #777, #fff);
-                background-image: linear-gradient(right, #777, #fff);
-                left: 0;
-            }
-
-
-
-        /*--------------------*/
-
-
-
-        fieldset {
-            border: 0;
-            padding: 0;
-            margin: 5px;
-        }
-
-
-
-        /*--------------------*/
-
-
-
-        #inputs input {
-            background: #f1f1f1 url(../images/login-sprite.png) no-repeat;
-            padding: 15px 15px 15px 30px;
-            margin: 0 0 10px 0;
-            width: 353px; /* 353 + 2 + 45 = 400 */
-            border: 1px solid #ccc;
-            -moz-border-radius: 5px;
-            -webkit-border-radius: 5px;
-            border-radius: 5px;
-            -moz-box-shadow: 0 1px 1px #ccc inset, 0 1px 0 #fff;
-            -webkit-box-shadow: 0 1px 1px #ccc inset, 0 1px 0 #fff;
-            box-shadow: 0 1px 1px #ccc inset, 0 1px 0 #fff;
-        }
-
-
-
-        #username {
-            background-position: 5px -2px !important;
-        }
-
-
-
-        #password {
-            background-position: 5px -52px !important;
-        }
-
-
-
-        #inputs input:focus {
-            background-color: #fff;
-            border-color: #e8c291;
-            outline: none;
-            -moz-box-shadow: 0 0 0 1px #e8c291 inset;
-            -webkit-box-shadow: 0 0 0 1px #e8c291 inset;
-            box-shadow: 0 0 0 1px #e8c291 inset;
-        }
-
-
-
-        /*--------------------*/
-
-        #actions {
-            margin: 0px 0 2px 0;
-        }
-
-
-
-        #submit, #submit2 {
-            background-color: #ffb94b;
-            background-image: -webkit-gradient(linear, left top, left bottom, from(#fddb6f), to(#ffb94b));
-            background-image: -webkit-linear-gradient(top, #fddb6f, #ffb94b);
-            background-image: -moz-linear-gradient(top, #fddb6f, #ffb94b);
-            background-image: -ms-linear-gradient(top, #fddb6f, #ffb94b);
-            background-image: -o-linear-gradient(top, #fddb6f, #ffb94b);
-            background-image: linear-gradient(top, #fddb6f, #ffb94b);
-            -moz-border-radius: 3px;
-            -webkit-border-radius: 3px;
-            border-radius: 3px;
-            text-shadow: 0 1px 0 rgba(255,255,255,0.5);
-            -moz-box-shadow: 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-            -webkit-box-shadow: 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-            box-shadow: 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
-            border-width: 1px;
-            border-style: solid;
-            border-color: #d69e31 #e3a037 #d5982d #e3a037;
-            float: left;
-            height: 30px;
-            padding: 0;
-            text-align: center;
-            padding-top: 5px;
-            width: 100px;
-            cursor: pointer;
-            font: bold 15px Arial, Helvetica;
-            color: #8f5a0a;
-        }
-
-
-
-            #submit:hover, #submit:focus {
-                background-color: #fddb6f;
-                background-image: -webkit-gradient(linear, left top, left bottom, from(#ffb94b), to(#fddb6f));
-                background-image: -webkit-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: -moz-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: -ms-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: -o-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: linear-gradient(top, #ffb94b, #fddb6f);
-            }
-
-            #submit2:hover, #submit2:focus {
-                background-color: #fddb6f;
-                background-image: -webkit-gradient(linear, left top, left bottom, from(#ffb94b), to(#fddb6f));
-                background-image: -webkit-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: -moz-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: -ms-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: -o-linear-gradient(top, #ffb94b, #fddb6f);
-                background-image: linear-gradient(top, #ffb94b, #fddb6f);
-            }
-
-
-            #submit:active {
-                outline: none;
-                -moz-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) inset;
-                -webkit-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) inset;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) inset;
-            }
-
-            #submit2:active {
-                outline: none;
-                -moz-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) inset;
-                -webkit-box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) inset;
-                box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5) inset;
-            }
-
-
-            #submit::-moz-focus-inner {
-                border: none;
-            }
-
-            #submit2::-moz-focus-inner {
-                border: none;
-            }
-
-
-
-        #actions a {
-            color: #3151A2;
-            float: right;
-            line-height: 10px;
-            margin-left: 0px;
-        }
-
-
-
-        /*--------------------*/
-
-
-
-        #back {
-            display: block;
-            text-align: center;
-            position: relative;
-            top: 60px;
-            color: #999;
-        }
-
-        /*--------------------*/
-
-        #azure-callout {
-            background-color: #eef6fb;
-            border: 1px solid #cfe4f0;
-            border-radius: 5px;
-            padding: 8px 10px;
-            margin: 0 0 10px 0;
-            text-align: center;
-            font-size: 12px;
-            color: #1b3a4b;
-        }
-
-        #azure-signin {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 38px;
-            box-sizing: border-box;
-            background-color: #2f2f2f;
-            border: 1px solid #2f2f2f;
-            border-radius: 3px;
-            color: #fff;
-            font: 14px Arial, Helvetica, sans-serif;
-            text-decoration: none;
-            margin: 0 0 15px 0;
-            cursor: pointer;
-        }
-
-            #azure-signin:hover {
-                background-color: #4b4b4b;
-                border-color: #4b4b4b;
-            }
-
-            #azure-signin .ms-logo {
-                display: inline-block;
-                width: 18px;
-                height: 18px;
-                margin-right: 10px;
-                background-image:
-                    linear-gradient(to bottom right, #f25022 49%, transparent 50%),
-                    linear-gradient(to bottom left, #7fba00 49%, transparent 50%),
-                    linear-gradient(to top right, #00a4ef 49%, transparent 50%),
-                    linear-gradient(to top left, #ffb900 49%, transparent 50%);
-                background-position: top left, top right, bottom left, bottom right;
-                background-size: 49% 49%;
-                background-repeat: no-repeat;
-            }
-
-        #divider {
-            display: flex;
-            align-items: center;
-            text-align: center;
-            color: #999;
-            font-size: 11px;
-            margin: 5px 0 12px 0;
-        }
-
-            #divider:before, #divider:after {
-                content: "";
-                flex: 1;
-                border-bottom: 1px solid #ccc;
-            }
-
-            #divider:not(:empty):before {
-                margin-right: .5em;
-            }
-
-            #divider:not(:empty):after {
-                margin-left: .5em;
-            }
-    </style>
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-theme.css?v=20261204" />
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-login.css?v=20261204" />
 
     <script type="text/javascript">
         function quickQueryCust(evt) {
@@ -425,7 +74,7 @@
             }
         }
 
-        // Sign In With Azure：账号以服务端校验后的 identity_token 中的邮箱为准，不提交用户名/密码
+        // Sign In With Microsoft（Azure AD）：账号以服务端校验后的 identity_token 中的邮箱为准，不提交用户名/密码
         function userLogin_auto(isAzureAd) {
             if (isAzureAd) {
                 $.ajax({
@@ -442,7 +91,7 @@
             }
         }
 
-        // 账号 + 密码登录：仅限外部客户（校验本地密码哈希）；冠科员工只能用 Sign In With Azure
+        // 账号 + 密码登录：仅限外部客户（校验本地密码哈希）；冠科员工只能用 Sign In With Microsoft
         function userLogin_click() {
             var name = $.trim($('#username').val());
             var pwd = $('#password').val();
@@ -465,69 +114,50 @@
     </script>
 
 </head>
-<body>
-    <div style="text-align: center">
-        <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" style="width: 300px" alt="" />
+<body class="hd-auth">
+    <!-- 动态背景：渐变底色 + 光晕 + 星点 + 飘落粒子（粒子由 hd-login-bg.js 生成） -->
+    <div class="lb-bg" aria-hidden="true">
+        <div class="lb-glow lb-glow-1"></div>
+        <div class="lb-glow lb-glow-2"></div>
+        <div class="lb-glow lb-glow-3"></div>
+        <div class="lb-glow lb-glow-4"></div>
+        <div class="lb-particles" id="lbParticles"></div>
     </div>
-    <form id="login" runat="server">
-        <div style="text-align: center">
-            <a style="font-size: 20px;">Access CrownBio </a><a style="font-size: 20px; font-weight: 600;"><span style="color: #056A7B">Hu</span><span style="color: #056A7B">Data</span>
+    <div class="hd-auth-wrap">
+        <form id="login" class="hd-card" runat="server">
+            <div class="hd-card-logo">
+                <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" alt="Crown Bioscience" />
+            </div>
+            <div class="hd-card-title">Access CrownBio <span class="hd-brand">HuData</span></div>
+            <div id="azure-callout">
+                CrownBio employees, please use <strong>Sign In With Microsoft</strong> to log in.<br />
+                Username / password login is for external customers only.
+            </div>
+            <a id="azure-signin" href="https://uc.crownbio.com/sysuser/loginazure?r=hudata.crownbio.com/HuData/Login.aspx&amp;s=1&amp;l=en-US">
+                <span class="ms-logo"></span>Sign In With Microsoft
             </a>
-        </div>
-        <div id="azure-callout">
-            CrownBio employees, please use <strong>Sign In With Azure</strong> to log in.<br />
-            Username / password login is for external customers only.
-        </div>
-        <a id="azure-signin" href="https://uc.crownbio.com/sysuser/loginazure?r=hudata.crownbio.com/HuData/Login.aspx&amp;s=1&amp;l=en-US">
-            <span class="ms-logo"></span>Sign In With Azure
-        </a>
-        <div id="login-error" style="display: none; color: #c00; text-align: center; margin: 10px auto; width: 300px;"></div>
-        <div id="divider">OR</div>
-        <fieldset id="inputs">
-
-            <input id="username" type="text" placeholder="Username" autofocus required />
-
-            <input id="password" type="password" onkeydown="return quickQueryCust(event)" placeholder="Password" required />
-
-        </fieldset>
-        <fieldset id="actions">
-            <table>
-                <tr>
-                    <td style="width: 280px;">
-                        <input id="submit" value="Log in" onclick="userLogin_click()" />
-                    </td>
-                    <td style="width: 200px;">
-                        <input id="id_remember" name="id_remember" type="checkbox" style="float: left" /><label
-                            for="id_remember" title="If checked your username will be remembered on this computer for 1 week">
-                            Remember Me</label></td>
-
-                </tr>
-            </table>
-            <table>
-                <tr>
-                    <td style="width: 280px;">
-                        <a style="float: left;margin:5px" href="Register.aspx">Not a user? Register now!</a>
-                    </td>
-                    <td style="width: 200px">
-                        &nbsp;
-                    </td>
-                </tr>
-                <tr>
-                    <td style="width: 200px">
-                        <a style="float: left;margin:5px" href="Forget.aspx" title="CrownBio employees: please reset your password at password.crownbio.com">Forgot your password?</a>
-                    </td>
-                    <td style="width: 200px">
-                        &nbsp;
-                    </td>
-                </tr>
-                <tr>
-                    <td style="margin:5px" colspan="2">We recommend Google Chrome or Firefox for the best browser experience on this website.</td>
-                </tr>
-            </table>
-
-
-            <%--  <a href="">Forgot your password?</a>--%>
-        </fieldset>
-    </form>
+            <div id="login-error" style="display: none;"></div>
+            <div id="divider">OR</div>
+            <fieldset id="inputs">
+                <input id="username" type="text" placeholder="Username" autofocus required />
+                <input id="password" type="password" onkeydown="return quickQueryCust(event)" placeholder="Password" required />
+            </fieldset>
+            <fieldset id="actions">
+                <input id="submit" type="button" value="Log In" onclick="userLogin_click()" />
+                <div class="hd-login-row">
+                    <label for="id_remember" title="If checked your username will be remembered on this computer for 1 week">
+                        <input id="id_remember" name="id_remember" type="checkbox" />Remember Me
+                    </label>
+                    <a href="Forget.aspx" title="CrownBio employees: please reset your password at password.crownbio.com">Forgot your password?</a>
+                </div>
+                <div class="hd-login-register">
+                    Not a user? <a href="Register.aspx">Register now!</a>
+                </div>
+                <div class="hd-login-note">We recommend Google Chrome or Firefox for the best browser experience on this website.</div>
+            </fieldset>
+        </form>
+    </div>
+    <div class="lb-footer">&copy; <%= DateTime.Now.Year %> Crown Bioscience Inc. All rights reserved.</div>
+    <script type="text/javascript" src="../Common/js/hd-login-bg.js?v=20261204"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" >
 <head id="Head1" runat="server">
     <title>Error</title>
-     <link rel="shortcut icon" href="../images/favicon.svg" />
+     <link rel="icon" href="/images/favicon.ico?v=20261204" sizes="32x32" /><link rel="icon" href="/images/favicon.svg?v=20261204" type="image/svg+xml" />
       <link rel="stylesheet" type="text/css" href="Common/css/buttons3.css"/>
 </head>
 <body>

@@ -1,0 +1,571 @@
+/* 登录类页面（Login / Register / Forget）：动态背景 + 白色圆角卡片
+   参照 MyCrown 登录页配色；背景粒子由 Common/js/hd-login-bg.js 生成
+   页面 body 加 class="hd-auth"，背景放 .lb-bg，卡片放 .hd-card */
+
+html, body.hd-auth {
+    height: auto;
+    min-height: 100%;
+}
+
+body.hd-auth {
+    margin: 0;
+    background: #0e1a24 !important;
+    font-family: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif !important;
+    font-size: 13px;
+    color: #0d2b3a;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+/* ---------- 背景 ---------- */
+.lb-bg {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(22, 120, 138, .55) 0%, rgba(22, 120, 138, 0) 70%),
+        linear-gradient(170deg, #0b5566 0%, #0a4352 35%, #08303f 65%, #051a29 100%);
+}
+
+/* 顶部柔和光晕：缓慢漂移 + 呼吸 */
+.lb-glow {
+    position: absolute;
+    top: -90px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(170, 225, 240, .55) 0%, rgba(120, 200, 225, .18) 40%, rgba(120, 200, 225, 0) 70%);
+    filter: blur(6px);
+    animation: lb-glow 9s ease-in-out infinite;
+}
+
+.lb-glow-1 { left: 9%;  animation-delay: 0s; }
+.lb-glow-2 { left: 34%; animation-delay: -2.5s; animation-duration: 11s; }
+.lb-glow-3 { left: 58%; animation-delay: -5s;   animation-duration: 10s; }
+.lb-glow-4 { left: 82%; animation-delay: -7s;   animation-duration: 12s; }
+
+@keyframes lb-glow {
+    0%, 100% { transform: translate(0, 0) scale(1);         opacity: .65; }
+    50%      { transform: translate(28px, 8px) scale(1.15); opacity: 1; }
+}
+
+.lb-particles {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+/* 星点：原地闪烁 */
+.lb-star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px 1px rgba(255, 255, 255, .7);
+    animation: lb-twinkle 4s ease-in-out infinite;
+}
+
+@keyframes lb-twinkle {
+    0%, 100% { opacity: .15; transform: scale(.6); }
+    50%      { opacity: 1;   transform: scale(1.1); }
+}
+
+/* 飘落粒子：从顶部落到底部，左右轻微摆动 */
+.lb-flake {
+    position: absolute;
+    top: -20px;
+    border-radius: 50%;
+    background: rgba(220, 240, 250, .85);
+    box-shadow: 0 0 6px rgba(220, 240, 250, .6);
+    animation: lb-fall linear infinite;
+}
+
+@keyframes lb-fall {
+    0%   { transform: translate(0, 0);                 opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { transform: translate(var(--sway, 20px), 52vh); }
+    90%  { opacity: .9; }
+    100% { transform: translate(0, 108vh);             opacity: 0; }
+}
+
+.lb-footer {
+    position: relative;
+    z-index: 1;
+    padding: 18px 0 16px 0;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, .5);
+    letter-spacing: .3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lb-glow, .lb-star, .lb-flake, .hd-card { animation: none !important; }
+    .lb-flake { display: none; }
+}
+
+/* ---------- 卡片 ---------- */
+.hd-auth-wrap {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100vh - 52px);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px 10px 16px;
+}
+
+.hd-card {
+    position: relative;
+    box-sizing: border-box;
+    width: 440px;
+    max-width: 100%;
+    margin: 0;
+    padding: 26px 36px 24px 36px;
+    background: rgba(255, 255, 255, .97);
+    border: 1px solid rgba(255, 255, 255, .6);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35), 0 2px 8px rgba(0, 0, 0, .15);
+    animation: lb-card-in .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.hd-card.hd-card-wide {
+    width: 860px;
+}
+
+@keyframes lb-card-in {
+    from { opacity: 0; transform: translateY(16px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+}
+
+.hd-card-logo {
+    text-align: center;
+    padding: 4px 0 6px 0;
+}
+
+.hd-card-logo img {
+    width: 230px;
+    max-width: 100%;
+}
+
+.hd-card-title {
+    text-align: center;
+    color: #0d2b3a;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .2px;
+    margin: 4px 0 16px 0;
+}
+
+.hd-card-title .hd-brand {
+    background: linear-gradient(100deg, #00527c 0%, #00838f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ---------- 登录页（Login.aspx） ---------- */
+.hd-card #azure-callout {
+    background: #e6f5f6;
+    border: 1px solid #c4e5e8;
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin: 0 0 12px 0;
+    text-align: center;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #0d4a5a;
+}
+
+.hd-card #azure-signin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    background: #1f2a33;
+    border: 1px solid #1f2a33;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .3px;
+    text-decoration: none;
+    margin: 0 0 14px 0;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(13, 43, 58, .25);
+    transition: background .2s, transform .15s, box-shadow .2s;
+}
+
+.hd-card #azure-signin:hover {
+    background: #33424e;
+    border-color: #33424e;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(13, 43, 58, .3);
+}
+
+.hd-card #azure-signin .ms-logo {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: 10px;
+    background-image:
+        linear-gradient(#f25022, #f25022),
+        linear-gradient(#7fba00, #7fba00),
+        linear-gradient(#00a4ef, #00a4ef),
+        linear-gradient(#ffb900, #ffb900);
+    background-position: top left, top right, bottom left, bottom right;
+    background-size: 8px 8px;
+    background-repeat: no-repeat;
+}
+
+.hd-card #login-error {
+    color: #c62828;
+    text-align: center;
+    margin: 0 0 10px 0;
+    font-size: 13px;
+}
+
+.hd-card #divider {
+    display: flex;
+    align-items: center;
+    color: #8a9aa5;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin: 4px 0 14px 0;
+}
+
+.hd-card #divider:before,
+.hd-card #divider:after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid #dbe3e8;
+}
+
+.hd-card #divider:before { margin-right: .8em; }
+.hd-card #divider:after  { margin-left: .8em; }
+
+.hd-card fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+/* 输入框 */
+.hd-card #inputs input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    margin: 0 0 12px 0;
+    padding: 0 14px;
+    border: 1px solid #d5dee4;
+    border-radius: 10px;
+    background: #f7fafb;
+    color: #0d2b3a;
+    font-size: 14px;
+    font-family: inherit;
+    box-shadow: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.hd-card #inputs input::placeholder {
+    color: #9aa9b3;
+}
+
+.hd-card #inputs input:focus {
+    outline: none;
+    border-color: #1590a3;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(21, 144, 163, .18);
+}
+
+.hd-card #inputs input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #f7fafb inset;
+    -webkit-text-fill-color: #0d2b3a;
+}
+
+.hd-card #inputs input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #fff inset, 0 0 0 3px rgba(21, 144, 163, .18);
+}
+
+/* 主按钮：黄→橙→橙红渐变 */
+.hd-btn-primary,
+.hd-card #submit {
+    display: block;
+    width: 100%;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #f7b52c 0%, #f28c28 50%, #e8572a 100%);
+    background-size: 160% 100%;
+    background-position: 0 0;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-align: center;
+    text-shadow: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(232, 108, 42, .35);
+    transition: background-position .4s ease, transform .15s ease, box-shadow .2s ease;
+}
+
+.hd-btn-primary:hover,
+.hd-card #submit:hover {
+    background-position: 100% 0;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 26px rgba(232, 108, 42, .45);
+}
+
+.hd-btn-primary:active,
+.hd-card #submit:active {
+    transform: translateY(0);
+    box-shadow: 0 5px 14px rgba(232, 108, 42, .35);
+}
+
+.hd-btn-primary:focus,
+.hd-card #submit:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(242, 140, 40, .35), 0 8px 20px rgba(232, 108, 42, .35);
+}
+
+.hd-btn-primary[disabled] {
+    opacity: .6;
+    cursor: default;
+    transform: none;
+}
+
+/* 次按钮：浅色描边 */
+.hd-btn-secondary {
+    height: 44px;
+    min-width: 96px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    border: 1px solid #c9d6dd;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f7f92;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, color .2s;
+}
+
+.hd-btn-secondary:hover {
+    border-color: #1590a3;
+    background: #e6f5f6;
+    color: #00527c;
+}
+
+.hd-btn-secondary:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(21, 144, 163, .18);
+}
+
+.hd-login-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 0 0 0;
+    font-size: 13px;
+    color: #4a5d69;
+}
+
+.hd-login-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.hd-login-row input[type=checkbox] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #00838f;
+    cursor: pointer;
+}
+
+.hd-card a {
+    color: #0f7f92;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color .2s;
+}
+
+.hd-card a:hover {
+    color: #e8572a;
+    text-decoration: none;
+}
+
+.hd-login-register {
+    margin: 16px 0 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #e6ecf0;
+    text-align: center;
+    font-size: 13px;
+    color: #4a5d69;
+}
+
+.hd-login-note {
+    margin: 10px 0 0 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: #8a9aa5;
+    line-height: 1.5;
+}
+
+/* ---------- 注册 / 找回密码：表格表单放进卡片 ---------- */
+.hd-card table.tb1 {
+    background: none !important;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+.hd-card .td_left {
+    background: transparent !important;
+    color: #0d2b3a;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+    padding-right: 12px;
+    vertical-align: middle;
+}
+
+.hd-card .td_right {
+    background: transparent !important;
+    color: #4a5d69;
+    font-size: 13px;
+    line-height: 1.55;
+    vertical-align: middle;
+}
+
+.hd-card .hd-form-title {
+    background: transparent !important;
+    text-align: center;
+    color: #0d2b3a !important;
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    padding: 0 0 6px 0;
+}
+
+.hd-card input[type=text],
+.hd-card input[type=password],
+.hd-card input:not([type]),
+.hd-card textarea,
+.hd-card select {
+    box-sizing: border-box;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #d5dee4;
+    border-radius: 8px;
+    background: #f7fafb;
+    color: #0d2b3a;
+    font-family: inherit;
+    font-size: 13px;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.hd-card textarea {
+    height: auto;
+    padding: 8px 12px;
+}
+
+.hd-card input[type=text]:focus,
+.hd-card input[type=password]:focus,
+.hd-card input:not([type]):focus,
+.hd-card textarea:focus,
+.hd-card select:focus {
+    outline: none;
+    border-color: #1590a3;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(21, 144, 163, .18);
+}
+
+/* 原来的 .button.orange（Submit / Back 等）：第一个渐变主按钮，其余描边次按钮 */
+.hd-card input.button.orange {
+    display: inline-block;
+    width: auto;
+    min-width: 110px;
+    height: 40px;
+    margin: 6px 8px 6px 0;
+    padding: 0 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #f7b52c 0%, #f28c28 50%, #e8572a 100%);
+    background-size: 160% 100%;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-shadow: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(232, 108, 42, .3);
+    transition: background-position .4s ease, transform .15s ease, box-shadow .2s ease;
+}
+
+.hd-card input.button.orange:hover {
+    background-position: 100% 0;
+    transform: translateY(-1px);
+}
+
+/* hd-theme.css 的 input.button.orange 用了 !important，这里也要 !important */
+.hd-card input.button.orange.hd-secondary {
+    border: 1px solid #c9d6dd !important;
+    background: #fff !important;
+    color: #0f7f92 !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+.hd-card input.button.orange.hd-secondary:hover {
+    border-color: #1590a3 !important;
+    background: #e6f5f6 !important;
+    color: #00527c !important;
+    transform: none;
+}
+
+/* 页面自带样式给 input 设了 display:block + margin-bottom，表格里会和左侧标签错位 */
+.hd-card .td_right input[type=text],
+.hd-card .td_right input[type=password],
+.hd-card .td_right input:not([type]) {
+    width: 320px;
+    max-width: 100%;
+    margin: 0;
+    font-size: 13px;
+}
+
+.hd-card .td_right select {
+    width: 320px !important;
+    max-width: 100%;
+}
+
+.hd-card table.tb1 {
+    box-shadow: none !important;
+}
+
+.hd-card .td_right[colspan] {
+    padding: 4px 8px;
+}
+
+.hd-card input.button.orange[disabled] {
+    opacity: .6;
+    cursor: default;
+    transform: none;
+}

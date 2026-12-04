@@ -7,7 +7,6 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>User Registration</title>
     <link href="../Common/waiting/showLoading.css" rel="stylesheet" media="screen" />
-    <link rel="shortcut icon" href="../images/favicon.svg" />
     <script type="text/javascript" src="../Common/easyui-1.3.2/jquery-1.8.0.min.js"></script>
          <script type="text/javascript" src="../Common/easyui-1.2.5/jquery.wresize.js"></script>
 	<link rel="stylesheet" type="text/css" href="../Common/easyui-1.3.2/themes/icon.css" />
@@ -201,6 +200,11 @@ input[type=checkbox]{ width: 20px; margin: 0; display: inline-block; }
       
         });
     </script>
+    <link rel="icon" href="../images/favicon.ico?v=20261204" sizes="32x32" />
+    <link rel="icon" href="../images/favicon.svg?v=20261204" type="image/svg+xml" />
+    <!-- 统一界面样式（Common/css/hd-theme.css），放在最后以覆盖旧样式 -->
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-theme.css?v=20261204" />
+    <script type="text/javascript" src="../Common/js/hd-theme.js?v=20261204"></script>
 </head>
 <body>
 

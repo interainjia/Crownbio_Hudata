@@ -1069,7 +1069,7 @@ namespace Crownbio.BLL
         /// <param name="userName"></param>
         /// <param name="password">明文密码</param>
         /// <returns></returns>
-        public const string CrownbioUseAzureMsg = "CrownBio employees, please use Sign In With Azure.";
+        public const string CrownbioUseAzureMsg = "CrownBio employees, please use Sign In With Microsoft.";
 
         public SYS_USER Login(HttpContext context, string userName, string password)
         {

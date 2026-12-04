@@ -1,0 +1,746 @@
+/* HuData 内容区统一样式（各业务页面在 </head> 前最后引用，覆盖 easyui 1.2.5 / 1.3.2 主题和旧样式表）
+   配色跟头部一致：深蓝 #003057 / 蓝 #00527c / 青 #00838f；主按钮橙色渐变同登录页 Log In。
+   只改颜色、圆角、阴影等外观，不改 easyui 组件的宽高、内边距、边框宽度（easyui 按这些计算布局）。
+   主按钮（Search / Save / Submit / OK 等）由 Common/js/hd-theme.js 加 hd-primary 类。 */
+
+/* ---------- 基础 ---------- */
+body {
+    font-family: "Segoe UI", "Inter", "PingFang SC", "Microsoft YaHei", Arial, Helvetica, sans-serif;
+    color: #2b3d47;
+}
+
+a {
+    color: #00699a;
+}
+
+a:hover {
+    color: #e8572a;
+}
+
+::selection {
+    background: rgba(0, 131, 143, .2);
+}
+
+/* ---------- 表单表格（.tb1 + .td_left / .td_right） ---------- */
+table.tb1 {
+    background: #dbe7ec !important;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 48, 87, .07), 0 1px 2px rgba(0, 48, 87, .05);
+}
+
+table.tb1 > tbody > tr:first-child > td:first-child { border-top-left-radius: 9px; }
+table.tb1 > tbody > tr:first-child > td:last-child  { border-top-right-radius: 9px; }
+table.tb1 > tbody > tr:last-child > td:first-child  { border-bottom-left-radius: 9px; }
+table.tb1 > tbody > tr:last-child > td:last-child   { border-bottom-right-radius: 9px; }
+
+.td_left {
+    background-color: #f3f8fa !important;
+    color: #003057;
+    font-weight: 600 !important;
+}
+
+.td_right {
+    background-color: #fff;
+    color: #2b3d47;
+}
+
+/* ---------- 输入框（普通 input / select / textarea / easyui validatebox） ---------- */
+input[type="text"]:not(.combo-text):not(.pagination-num),
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input:not([type]):not(.combo-text),
+textarea,
+select:not([multiple]):not(.pagination-page-list) {
+    border: 1px solid #cfdde4;
+    border-radius: 6px;
+    background-color: #fff;
+    color: #0d2b3a;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+select[multiple] {
+    border: 1px solid #cfdde4;
+    border-radius: 6px;
+}
+
+input[type="text"]:not(.combo-text):not(.pagination-num):focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="number"]:focus,
+input:not([type]):not(.combo-text):focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #1590a3;
+    box-shadow: 0 0 0 3px rgba(21, 144, 163, .16);
+}
+
+input[disabled]:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+textarea[disabled],
+select[disabled] {
+    background-color: #f1f5f7;
+    color: #6b7c87;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: #00838f;
+}
+
+/* easyui 校验不通过 */
+.validatebox-invalid {
+    border-color: #f2a3a3 !important;
+    background-color: #fff6f6 !important;
+}
+
+.validatebox-tip-content {
+    border-color: #f0c27b !important;
+    background-color: #fff8e6 !important;
+    color: #6a4a00 !important;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+}
+
+/* combobox / datebox / combotree */
+span.combo {
+    border-color: #cfdde4 !important;
+    border-radius: 6px;
+    background-color: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+span.combo:hover {
+    border-color: #9ccbd3 !important;
+}
+
+span.combo .combo-text {
+    background: transparent;
+    color: #0d2b3a;
+}
+
+span.combo .combo-arrow {
+    background-color: #f3f8fa;
+    border-left: 1px solid #e3edf1;
+    margin-left: -1px;
+}
+
+span.combo .combo-arrow-hover {
+    background-color: #e3f2f4;
+}
+
+.combo-panel {
+    border-color: #d9e6ec !important;
+}
+
+.combobox-item-hover {
+    background-color: #e6f5f6 !important;
+    color: #00527c !important;
+}
+
+.combobox-item-selected {
+    background-color: #00838f !important;
+    color: #fff !important;
+}
+
+/* ---------- easyui 按钮（linkbutton） ---------- */
+a.l-btn {
+    border: 1px solid #cfdde4 !important;
+    border-radius: 8px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f3f8fa 100%) !important;
+    color: #34505e !important;
+    filter: none !important;
+    box-shadow: 0 1px 2px rgba(0, 48, 87, .07);
+    transition: border-color .2s, color .2s, box-shadow .2s, transform .15s;
+}
+
+a.l-btn span.l-btn-left {
+    background: none !important;
+}
+
+a.l-btn span.l-btn-text {
+    font-weight: 600;
+}
+
+a.l-btn:hover {
+    border-color: #6cbcc6 !important;
+    background: #eef8f9 !important;
+    color: #00527c !important;
+    box-shadow: 0 3px 8px rgba(0, 82, 124, .14);
+}
+
+/* 主按钮：橙色渐变 */
+a.l-btn.hd-primary {
+    border-color: #ec8a2c !important;
+    background: linear-gradient(100deg, #f7b52c 0%, #f28c28 50%, #e8572a 100%) !important;
+    background-size: 160% 100% !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(232, 108, 42, .28);
+}
+
+a.l-btn.hd-primary:hover {
+    background-position: 100% 0 !important;
+    color: #fff !important;
+    box-shadow: 0 6px 16px rgba(232, 108, 42, .4);
+}
+
+/* 工具栏里的平面按钮 */
+a.l-btn-plain {
+    border-color: transparent !important;
+    background: transparent !important;
+    box-shadow: none;
+}
+
+a.l-btn-plain:hover {
+    border-color: #cfe6ea !important;
+    background: #eef8f9 !important;
+    color: #00527c !important;
+}
+
+a.l-btn-disabled,
+a.l-btn-disabled:hover {
+    border-color: #e0e7eb !important;
+    background: #f1f5f7 !important;
+    color: #a9b6bd !important;
+    box-shadow: none !important;
+}
+
+/* 普通 input 按钮（type=button / submit），旧样式表 buttons*.css 的 .button-push / .orange / .shiny-blue 等 */
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+button:not(.navbar-toggle) {
+    border-radius: 8px;
+}
+
+input.button-push,
+a.button-push,
+input.button.orange,
+a.button.orange,
+input.orange,
+.shiny-blue,
+input.hd-primary,
+button.hd-primary {
+    display: inline-block;
+    padding: 6px 16px !important;
+    border: 1px solid #ec8a2c !important;
+    border-radius: 8px !important;
+    background: linear-gradient(100deg, #f7b52c 0%, #f28c28 50%, #e8572a 100%) !important;
+    background-size: 160% 100% !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    text-shadow: none !important;
+    box-shadow: 0 4px 12px rgba(232, 108, 42, .28) !important;
+    cursor: pointer;
+    transition: background-position .35s ease, transform .15s ease, box-shadow .2s ease;
+}
+
+input.button-push:hover,
+a.button-push:hover,
+input.button.orange:hover,
+a.button.orange:hover,
+input.orange:hover,
+.shiny-blue:hover,
+input.hd-primary:hover,
+button.hd-primary:hover {
+    background-position: 100% 0 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(232, 108, 42, .4) !important;
+    color: #fff !important;
+}
+
+input.button-push:active,
+a.button-push:active,
+input.button.orange:active,
+input.orange:active,
+.shiny-blue:active {
+    transform: translateY(0);
+    top: 0 !important;
+}
+
+input.button-push[disabled],
+input.button.orange[disabled],
+input.orange[disabled] {
+    opacity: .55;
+    transform: none;
+    cursor: default;
+}
+
+/* ---------- 面板 / 折叠面板（panel / accordion） ---------- */
+.panel-header {
+    border-color: #dbe7ec !important;
+    background: linear-gradient(180deg, #ffffff 0%, #eef5f8 100%) !important;
+    filter: none !important;
+}
+
+.panel-title {
+    color: #003057 !important;
+    font-weight: 700 !important;
+}
+
+.panel-body {
+    border-color: #dbe7ec !important;
+    color: #2b3d47;
+}
+
+.panel-tool a:hover {
+    background-color: #e3f2f4 !important;
+    border-radius: 4px;
+}
+
+.accordion {
+    border-color: #dbe7ec !important;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 48, 87, .07), 0 1px 2px rgba(0, 48, 87, .05);
+}
+
+.accordion .accordion-header {
+    background: linear-gradient(180deg, #f9fcfd 0%, #edf4f7 100%) !important;
+    border-color: #dbe7ec !important;
+}
+
+.accordion .accordion-header .panel-title {
+    color: #00527c !important;
+}
+
+.accordion .accordion-header-selected {
+    background: linear-gradient(100deg, #00527c 0%, #00838f 100%) !important;
+}
+
+.accordion .accordion-header-selected .panel-title {
+    color: #fff !important;
+}
+
+.accordion .accordion-header-selected .panel-tool a {
+    filter: brightness(0) invert(1);
+    opacity: .85;
+}
+
+/* ---------- 标签页（页面内的 easyui-tabs） ---------- */
+.tabs-header,
+.tabs-tool {
+    background: linear-gradient(180deg, #f7fafb 0%, #edf3f6 100%) !important;
+    border-color: #e3edf1 !important;
+}
+
+.tabs {
+    border-color: #dbe7ec !important;
+}
+
+.tabs li a.tabs-inner {
+    border-radius: 8px 8px 0 0 !important;
+    border-color: #dbe5ea !important;
+    background: #e9f0f3 !important;
+    color: #4a6572 !important;
+    filter: none !important;
+}
+
+.tabs li a.tabs-inner:hover {
+    background: #f3f8fa !important;
+    color: #00527c !important;
+}
+
+.tabs li.tabs-selected a.tabs-inner {
+    background: #fff !important;
+    color: #00527c !important;
+    font-weight: 700;
+    border-bottom-color: #fff !important;
+    box-shadow: inset 0 3px 0 #00838f;
+}
+
+.tabs-panels {
+    border-color: #dbe7ec !important;
+}
+
+/* ---------- 数据表格（datagrid / treegrid） ---------- */
+.datagrid-wrap {
+    border-color: #dbe7ec !important;
+}
+
+.datagrid .panel-header {
+    border-radius: 10px 10px 0 0;
+}
+
+.datagrid-header,
+.datagrid-td-rownumber {
+    background: linear-gradient(180deg, #f6fafb 0%, #e6f0f4 100%) !important;
+    filter: none !important;
+}
+
+.datagrid-header {
+    border-color: #cfe0e7 !important;
+    box-shadow: inset 0 -2px 0 #00838f;
+}
+
+.datagrid-header td {
+    border-color: #d6e5eb !important;
+    border-style: solid !important;
+}
+
+.datagrid-header .datagrid-cell span,
+.datagrid-header .datagrid-cell-group {
+    color: #003057;
+    font-weight: 700;
+}
+
+.datagrid-header td.datagrid-header-over {
+    background: #d9edf1 !important;
+    color: #00527c;
+}
+
+.datagrid-body td,
+.datagrid-footer td {
+    border-color: #e6eef2 !important;
+    border-style: solid !important;
+}
+
+.datagrid-htable,
+.datagrid-btable,
+.datagrid-ftable {
+    color: #2b3d47 !important;
+}
+
+.datagrid-cell-rownumber {
+    color: #6b8794 !important;
+}
+
+.datagrid-row-alt {
+    background: #f7fbfc !important;
+}
+
+.datagrid-row-over {
+    background: #eaf6f7 !important;
+    color: #00527c !important;
+}
+
+.datagrid-row-selected,
+.datagrid-row-selected.datagrid-row-over {
+    background: #cdeaee !important;
+    color: #00384f !important;
+}
+
+.datagrid-toolbar {
+    background: #f7fafb !important;
+    border-color: #e3edf1 !important;
+}
+
+.datagrid-btn-separator {
+    border-left-color: #dbe7ec !important;
+}
+
+.datagrid-pager,
+.datagrid .datagrid-pager {
+    background: #f7fafb !important;
+    border-color: #e3edf1 !important;
+    color: #4a6572;
+}
+
+.pagination .pagination-num,
+.pagination-page-list {
+    border-color: #cfdde4 !important;
+    border-radius: 5px;
+}
+
+.pagination-info {
+    color: #6b8794;
+}
+
+.datagrid-body .datagrid-editable .datagrid-editable-input {
+    border-color: #9ccbd3 !important;
+    border-radius: 4px;
+}
+
+/* 树（tree / combotree） */
+.tree-node-hover {
+    background: #eaf6f7 !important;
+    color: #00527c !important;
+}
+
+.tree-node-selected {
+    background: #cdeaee !important;
+    color: #00384f !important;
+}
+
+/* ---------- 弹窗（window / dialog / messager） ---------- */
+.window {
+    border-color: #d9e6ec !important;
+    border-radius: 12px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f3f8fa 60px) !important;
+    box-shadow: 0 20px 50px rgba(0, 30, 50, .28), 0 2px 8px rgba(0, 30, 50, .12);
+    filter: none !important;
+}
+
+.window-shadow {
+    background: transparent !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+.window .window-header {
+    background: transparent !important;
+    border: none !important;
+}
+
+.window .window-header .panel-title {
+    color: #003057 !important;
+    font-size: 13px;
+}
+
+.window .window-body {
+    border-color: #e3edf1 !important;
+    border-radius: 0 0 8px 8px;
+}
+
+.window-mask {
+    background: #0d2b3a !important;
+    opacity: .35 !important;
+}
+
+.messager-body {
+    color: #2b3d47;
+}
+
+.dialog-button {
+    background: #f7fafb !important;
+    border-color: #e3edf1 !important;
+}
+
+/* 右键菜单 / 下拉菜单 */
+.menu {
+    border-color: #d9e6ec !important;
+    border-radius: 8px;
+    background: #fff !important;
+    box-shadow: 0 10px 26px rgba(0, 30, 50, .2);
+}
+
+.menu-shadow {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.menu-active {
+    background: #e6f5f6 !important;
+    border-color: #cfe6ea !important;
+    color: #00527c !important;
+    border-radius: 5px;
+}
+
+.menu-line {
+    border-left-color: #edf2f5 !important;
+}
+
+/* 日历 */
+.calendar-header,
+.calendar-title {
+    background: linear-gradient(180deg, #f6fafb 0%, #e6f0f4 100%) !important;
+}
+
+.calendar-selected {
+    background: #00838f !important;
+    color: #fff !important;
+    border-radius: 4px;
+}
+
+.calendar-nav-hover,
+.calendar-hover {
+    background: #e6f5f6 !important;
+    border-radius: 4px;
+}
+
+/* 进度条（$.messager.progress） */
+.progressbar {
+    border-color: #cfdde4 !important;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.progressbar-value,
+.progressbar-value .progressbar-text {
+    background: linear-gradient(90deg, #00527c 0%, #00838f 100%) !important;
+    color: #fff !important;
+}
+
+/* 旧版 fieldset / legend */
+form fieldset {
+    border-color: #e3edf1;
+    border-radius: 10px;
+}
+
+form legend {
+    background: #e6f5f6;
+    color: #00527c;
+    border-radius: 6px;
+}
+
+/* ---------- 加载中（Loading）：青色方块上下浮动 + “Loading data” 省略号逐个跳出 + 底部进度条来回滚动 ----------
+   1) easyui datagrid / treegrid 的 .datagrid-mask-msg（文字由 hd-theme.js 设为 Loading data + .hd-dots）
+   2) jquery.showLoading 插件的 .loading-indicator（原 gif 图）
+   3) 面板 href 加载时的 .panel-loading */
+.datagrid-mask {
+    background: #eef4f7 !important;
+    opacity: .55 !important;
+}
+
+.datagrid-mask-msg {
+    height: auto !important;
+    margin-top: -24px !important;
+    padding: 14px 22px 16px 46px !important;
+    border: 1px solid #d9e6ec !important;
+    border-radius: 12px;
+    background: #fff !important;
+    color: #00527c;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(0, 48, 87, .18);
+}
+
+.datagrid-mask-msg::before,
+.loading-indicator::before,
+.panel-loading::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #21b8c4 0%, #00838f 100%);
+    box-shadow: 0 3px 8px rgba(0, 131, 143, .35);
+    animation: hd-float 1.4s ease-in-out infinite;
+}
+
+.datagrid-mask-msg::before {
+    left: 20px;
+    top: 16px;
+}
+
+.datagrid-mask-msg::after,
+.panel-loading::after {
+    content: '';
+    position: absolute;
+    left: -35%;
+    bottom: 0;
+    width: 35%;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgba(0, 131, 143, 0), #00838f, #f28c28, rgba(242, 140, 40, 0));
+    animation: hd-bar 1.4s ease-in-out infinite;
+}
+
+.hd-dots::after {
+    content: '';
+    display: inline-block;
+    width: 1.2em;
+    text-align: left;
+    animation: hd-dots 1.2s steps(1) infinite;
+}
+
+/* showLoading 插件：插件按元素宽高居中，所以宽高要固定 */
+.loading-indicator,
+.loading-indicator.loading-indicator-bars {
+    width: 168px !important;
+    height: 52px !important;
+    box-sizing: border-box;
+    border: 1px solid #d9e6ec;
+    border-radius: 12px;
+    background-color: #fff !important;
+    background-image: linear-gradient(90deg, rgba(0, 131, 143, 0), #00838f, #f28c28, rgba(242, 140, 40, 0)) !important;
+    background-repeat: no-repeat !important;
+    background-size: 35% 3px !important;
+    background-position: -60% 100% !important;
+    box-shadow: 0 10px 28px rgba(0, 48, 87, .18);
+    overflow: hidden;
+    animation: hd-bar-bg 1.4s ease-in-out infinite;
+}
+
+.loading-indicator::before {
+    left: 22px;
+    top: 18px;
+}
+
+.loading-indicator::after {
+    content: 'Loading';
+    position: absolute;
+    left: 48px;
+    top: 15px;
+    color: #00527c;
+    font: 600 13px/18px "Segoe UI", "Inter", Arial, sans-serif;
+    animation: hd-dots-text 1.2s steps(1) infinite;
+}
+
+.loading-indicator-overlay,
+.loading-indicator-bars-overlay {
+    background-color: #eef4f7 !important;
+    opacity: .6 !important;
+}
+
+.panel-loading {
+    position: relative;
+    overflow: hidden;
+    padding: 12px 0 12px 40px !important;
+    background: none !important;
+    color: #00527c;
+    font-weight: 600;
+}
+
+.panel-loading::before {
+    left: 16px;
+    top: 13px;
+}
+
+@keyframes hd-float {
+    0%, 100% { transform: translateY(2px); }
+    50%      { transform: translateY(-5px); }
+}
+
+@keyframes hd-dots {
+    0%   { content: ''; }
+    25%  { content: '.'; }
+    50%  { content: '..'; }
+    75%  { content: '...'; }
+}
+
+@keyframes hd-dots-text {
+    0%   { content: 'Loading'; }
+    25%  { content: 'Loading.'; }
+    50%  { content: 'Loading..'; }
+    75%  { content: 'Loading...'; }
+}
+
+@keyframes hd-bar {
+    0%   { left: -35%; }
+    100% { left: 100%; }
+}
+
+@keyframes hd-bar-bg {
+    0%   { background-position: -60% 100%; }
+    100% { background-position: 160% 100%; }
+}
+
+/* 系统开启“减少动画”时关闭动画 */
+@media (prefers-reduced-motion: reduce) {
+    .datagrid-mask-msg::before,
+    .datagrid-mask-msg::after,
+    .loading-indicator,
+    .loading-indicator::before,
+    .loading-indicator::after,
+    .panel-loading::before,
+    .panel-loading::after,
+    .hd-dots::after {
+        animation: none !important;
+    }
+
+    .datagrid-mask-msg::after,
+    .panel-loading::after {
+        display: none;
+    }
+
+    .loading-indicator {
+        background-image: none !important;
+    }
+
+    .hd-dots::after {
+        content: '...';
+    }
+}
