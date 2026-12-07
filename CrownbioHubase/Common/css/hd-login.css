@@ -1,4 +1,4 @@
-/* 登录类页面（Login / Register / Forget）：动态背景 + 白色圆角卡片
+﻿/* 登录类页面（Login / Register / Forget）：动态背景 + 白色圆角卡片
    参照 MyCrown 登录页配色；背景粒子由 Common/js/hd-login-bg.js 生成
    页面 body 加 class="hd-auth"，背景放 .lb-bg，卡片放 .hd-card */
 
@@ -568,4 +568,81 @@ body.hd-auth {
     opacity: .6;
     cursor: default;
     transform: none;
+}
+
+/* ---------- 提示页（ErrorMsg.aspx：会话失效） ---------- */
+.hd-card.hd-msg-card {
+    width: 420px;
+    text-align: center;
+}
+
+.hd-msg-icon {
+    width: 60px;
+    height: 60px;
+    margin: 10px auto 12px auto;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e8572a;
+    background: linear-gradient(135deg, rgba(247, 181, 44, .18) 0%, rgba(232, 87, 42, .16) 100%);
+    box-shadow: 0 0 0 6px rgba(242, 140, 40, .08);
+}
+
+.hd-msg-card .hd-card-title {
+    margin-bottom: 10px;
+}
+
+.hd-msg-text {
+    margin: 0 0 22px 0;
+    color: #4a6170;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ---------- 提示页（Error.aspx：无权限 / 出错，显示在标签页 iframe 内，浅色背景） ---------- */
+html, body.hd-msg-page {
+    height: 100%;
+}
+
+body.hd-msg-page {
+    margin: 0;
+    background: linear-gradient(180deg, #f4f8fa 0%, #e9f1f4 100%);
+    font-family: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    font-size: 13px;
+    color: #0d2b3a;
+}
+
+body.hd-msg-page form {
+    height: 100%;
+    margin: 0;
+}
+
+.hd-msg-wrap {
+    box-sizing: border-box;
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 16px;
+}
+
+body.hd-msg-page .hd-card {
+    border-color: #dbe6eb;
+    box-shadow: 0 12px 32px rgba(0, 48, 87, .10), 0 1px 4px rgba(0, 48, 87, .06);
+}
+
+.hd-msg-icon.hd-msg-icon-error {
+    color: #c62828;
+    background: rgba(198, 40, 40, .10);
+    box-shadow: 0 0 0 6px rgba(198, 40, 40, .05);
+}
+
+/* 后台消息以 <br> 开头，去掉多余空行 */
+.hd-msg-text > span > br:first-child {
+    display: none;
+}
+
+.hd-msg-page .hd-msg-text {
+    margin-bottom: 4px;
 }

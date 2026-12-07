@@ -4,43 +4,38 @@
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
-      <link rel="icon" href="/images/favicon.ico?v=20261204" sizes="32x32" /><link rel="icon" href="/images/favicon.svg?v=20261204" type="image/svg+xml" />
-     <link rel="stylesheet" href="../../Common/bootstrap-3.3.5-dist/css/bootstrap.min.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Session Expired</title>
+    <link rel="icon" href="images/favicon.ico?v=20261204" sizes="32x32" />
+    <link rel="icon" href="images/favicon.svg?v=20261204" type="image/svg+xml" />
+    <!-- 与登录页一致的动态背景、卡片、按钮 -->
+    <link rel="stylesheet" type="text/css" href="Common/css/hd-login.css?v=20261207" />
 </head>
-<body>
- <table width="600" border="0" align="center" cellpadding="5" cellspacing="0">
-					<tr>
-						<td  class="table_bgcolor">
-							<table width="100%" border="1" cellpadding="5" cellspacing="0" 
-							
-							class="table_bordercolor"
-							
-							>
-								<tr style=" background-position: center; background-image: url('../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg'); background-repeat: no-repeat;" >
-									<td height="107" class="table_titlebgcolor"></td>
-								</tr>
-								<tr>
-									<td height="22">
-										<table cellSpacing="0" cellPadding="0" width="100%" border="0">
-											<tr>
-												<td height="22">
-													The user session ID no longer exists, probably because the session was logged out.
-												</td>
-											</tr>
-										</table>
-									</td>
-								</tr>
-								<tr>
-									<td height="22">
-										<div align="center"><input type="button" value="login again" style="WIDTH: 120px"  onclick="javascript:document.location.href = '/'" class="btn btn-primary" />
-                                           </div>
-									</td>
-								</tr>
-							</table>
-						</td>
-					</tr>
-				</table>
+<body class="hd-auth">
+    <div class="lb-bg" aria-hidden="true">
+        <div class="lb-glow lb-glow-1"></div>
+        <div class="lb-glow lb-glow-2"></div>
+        <div class="lb-glow lb-glow-3"></div>
+        <div class="lb-glow lb-glow-4"></div>
+        <div class="lb-particles" id="lbParticles"></div>
+    </div>
+    <div class="hd-auth-wrap">
+        <div class="hd-card hd-msg-card">
+            <div class="hd-card-logo">
+                <img src="images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" alt="Crown Bioscience" />
+            </div>
+            <div class="hd-msg-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+            </div>
+            <div class="hd-card-title">Session Expired</div>
+            <p class="hd-msg-text">The user session ID no longer exists, probably because the session was logged out.</p>
+            <input type="button" value="Log In Again" class="hd-btn-primary" onclick="javascript:document.location.href = '/'" />
+        </div>
+    </div>
+    <div class="lb-footer">&copy; <%= DateTime.Now.Year %> Crown Bioscience Inc. All rights reserved.</div>
+    <script type="text/javascript" src="Common/js/hd-login-bg.js?v=20261204"></script>
 </body>
 </html>
