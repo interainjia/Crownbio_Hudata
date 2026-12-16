@@ -1,4 +1,4 @@
-# HuData 服务器部署与运维记录
+﻿# HuData 服务器部署与运维记录
 
 用途：记录服务器上做过的重要操作（目录、权限、配置、数据库），**更换服务器或重建环境时按本文从头执行一遍**。
 以后在服务器上做了新的操作，请在最后的“操作日志”里追加一条。
@@ -80,6 +80,13 @@ Web.config 不在 git 仓库里（.gitignore），**换服务器时从旧服务�
 ```xml
 <appSettings>
   <add key="UploadRoot" value="D:\HuData\HudataUploads" />
+
+  <!-- 2026-12-16 CBUK 站点隔离：三个 key 必须与仓库里的 CrownbioHubase/Web.config 一致。
+       UserViewRight / UserEditRight 少了 CBUK 项，CBUK 角色会打不开页面（跳 Error.aspx）；
+       SiteRegions 缺失则位置树过滤失效（SiteScope 取不到站点与部门节点的对应关系）。 -->
+  <add key="UserViewRight" value="view;CBSD view only;CBNC view only;CBSG view only;CBUK view only" />
+  <add key="UserEditRight" value="edit;CBSD edit only;CBNC edit only;CBSG edit only;CBUK edit only;PM-edit" />
+  <add key="SiteRegions" value="CBSD:PDX-SD;CBSG:PDX-SG;CBNC:PDX-NC;CBUK:PDX-UK" />
 </appSettings>
 
 <system.web>

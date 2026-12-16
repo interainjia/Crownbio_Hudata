@@ -414,6 +414,37 @@ namespace PDXmodelBase.HuData
             }
             context.Response.Write(msg);
         }
+        /// <summary>
+        /// 站点隔离（服务端校验）：被限定站点的用户只能 Confirm / Cancel 本站点库位下的取样记录。
+        /// Tissue_Withdraw 没有 Region 列，按 Location_ID 路径（CrownBio:PDX-UK:...）判断。
+        /// 不受站点限制的用户行为不变。校验不通过时已写回响应，调用方直接 return。
+        /// </summary>
+        private bool CheckWithdrawRegion(HttpContext context, BaseList data)
+        {
+            SYS_USER userLogin = CacheHelper.getCurrentUser();
+            string editRegion = SiteScope.GetEditRegion(userLogin.Permission, "TissueWithdraw");
+            if (editRegion == SiteScope.All) return true;
+
+            // 该页面原来没有任何 edit 权限项，老角色只有 TissueWithdraw|view，
+            // 这里不能因为"查不到 edit 权限"就拒绝，否则现有用户的 Confirm/Cancel 会全部失效。
+            // 只有明确被限定到某个站点的用户才做校验。
+            string viewRegion = SiteScope.GetViewRegion(userLogin.Permission, "TissueWithdraw");
+            string region = editRegion != SiteScope.None ? editRegion
+                          : (viewRegion != SiteScope.All && viewRegion != SiteScope.None ? viewRegion : "");
+            if (region.Length == 0) return true;
+
+            foreach (TISSUE_WITHDRAW dr in data)
+            {
+                string rowRegion = SiteScope.RegionOfLocation(dr.LOCATION_ID);
+                if (!string.Equals(rowRegion, region, StringComparison.OrdinalIgnoreCase))
+                {
+                    context.Response.Write("Permission Denied");
+                    return false;
+                }
+            }
+            return true;
+        }
+
         public void CancelWithDraw(HttpContext context)
         {
             string msg = "";
@@ -428,6 +459,7 @@ namespace PDXmodelBase.HuData
                     paralist.Add(new ParamData("twId1_" + i, DbType.String, _twIds1[i]));
 
                 BaseList data = bll.Select(paralist, typeof(TISSUE_WITHDRAW));
+                if (!CheckWithdrawRegion(context, data)) return;
                 foreach (TISSUE_WITHDRAW dr in data)
                 {
                     dr.CurModel = DealModel.Delete;
@@ -454,6 +486,7 @@ namespace PDXmodelBase.HuData
                 for (int i = 0; i < _twIds2.Length; i++)
                     paralist.Add(new ParamData("twId2_" + i, DbType.String, _twIds2[i]));
                 BaseList data = bll.Select(paralist, typeof(TISSUE_WITHDRAW));
+                if (!CheckWithdrawRegion(context, data)) return;
                 foreach (TISSUE_WITHDRAW dr in data)
                 {
                     dr.CurModel = DealModel.Modify;
@@ -854,6 +887,14 @@ namespace PDXmodelBase.HuData
             string id = context.Request["id"] ?? "";
             DataTable dt = new DataTable();
 
+            // 站点隔离：位置树已按站点过滤，这里再挡一道，防止直接拿别的站点的 Location_ID 读取盒内样本
+            string mapRegion = SiteScope.GetViewRegionForFilter(CacheHelper.getCurrentUser().Permission, "StorageMaps", "Locations");
+            if (mapRegion != SiteScope.All && !SiteScope.IsLocationVisible(id, mapRegion))
+            {
+                context.Response.Write("");
+                return;
+            }
+
             BaseList deltetData = new BaseList();
             ParamCollection query1 = new ParamCollection();
             query1.Clause = SPECIMEN_STOCK.LOCATION_ID_FIELD + " = @sspLocId";
@@ -873,6 +914,14 @@ namespace PDXmodelBase.HuData
             string msg = "";
             string id = context.Request["id"] ?? "";
             DataTable dt = new DataTable();
+
+            // 站点隔离：同 SetMaps_location
+            string locRegion = SiteScope.GetViewRegionForFilter(CacheHelper.getCurrentUser().Permission, "StorageMaps", "Locations");
+            if (locRegion != SiteScope.All && !SiteScope.IsLocationVisible(id, locRegion))
+            {
+                context.Response.Write("");
+                return;
+            }
             try
             {
                 BaseList deltetData = new BaseList();
@@ -2915,6 +2964,27 @@ namespace PDXmodelBase.HuData
                 paraList.Add(new ParamData("sstkId" + i, DbType.String, _sstkIds[i]));
 
             BaseList data = bll.Select(paraList, typeof(SPECIMEN_STOCK));
+
+            // 站点隔离（服务端校验）：被限定站点的用户只能删本站点的库存。
+            // 列表已按站点过滤，这里挡的是直接构造 Specimen_Stock_ID 调接口的情况。
+            string delRegion = SiteScope.GetEditRegion(CacheHelper.getCurrentUser().Permission, "SpecimenStocks");
+            if (delRegion == SiteScope.None)
+            {
+                context.Response.Write("Permission Denied");
+                return;
+            }
+            if (delRegion != SiteScope.All)
+            {
+                foreach (SPECIMEN_STOCK row in data)
+                {
+                    if (!string.Equals(row.REGION, delRegion, StringComparison.OrdinalIgnoreCase))
+                    {
+                        context.Response.Write("Permission Denied");
+                        return;
+                    }
+                }
+            }
+
             foreach (SPECIMEN_STOCK row in data)
             {
                 row.CurModel = DealModel.Delete;
@@ -6006,6 +6076,41 @@ namespace PDXmodelBase.HuData
                     row.LOCATION_ID = context.Request["txtLocation_ID"] ?? "";
                     row.WELL_ID = context.Request["txtWell_ID"] ?? "";
                     row.STR = context.Request["txtSTR"] ?? "";
+
+                    // 站点隔离（服务端校验）：原来只有页面上的 CheckIsRole_Edit 做判断，
+                    // 直接 POST 本接口可以绕过。被限定站点的用户，既不能改别的站点的库存，
+                    // 也不能把库存放到别的站点的库位下。
+                    string editRegion = SiteScope.GetEditRegion(CacheHelper.getCurrentUser().Permission, "SpecimenStocks");
+                    if (editRegion == SiteScope.None)
+                    {
+                        context.Response.Write("Permission Denied");
+                        return;
+                    }
+                    if (editRegion != SiteScope.All)
+                    {
+                        // 已有记录：原来的 Region 必须是本站点
+                        if (row.CurModel == DealModel.Modify
+                            && !string.IsNullOrEmpty(row.REGION)
+                            && !string.Equals(row.REGION, editRegion, StringComparison.OrdinalIgnoreCase))
+                        {
+                            context.Response.Write("Permission Denied");
+                            return;
+                        }
+                        // 目标库位必须在本站点的位置树下
+                        string targetRegion = SiteScope.RegionOfLocation(row.LOCATION_ID);
+                        if (targetRegion.Length > 0
+                            && !string.Equals(targetRegion, editRegion, StringComparison.OrdinalIgnoreCase))
+                        {
+                            context.Response.Write("Permission Denied");
+                            return;
+                        }
+                        // 新建记录：Region 按用户所属站点落库（页面上 Region 是只读的）
+                        if (row.CurModel != DealModel.Modify && string.IsNullOrEmpty(row.REGION))
+                        {
+                            row.REGION = editRegion;
+                        }
+                    }
+
                    string aa = context.Request["animal_id"] ?? "";
 
                    ParamCollection paralist2 = new ParamCollection();
@@ -6499,9 +6604,12 @@ namespace PDXmodelBase.HuData
             bool cbsd = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBSD edit only");
             bool cbsg = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBSG edit only");
             bool cbnc = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBNC edit only");
+            bool cbuk = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBUK edit only");
             bool all = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "edit");
             bool pm = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "PM-edit");
-            var res = new { cbsd, cbsg, cbnc, all, pm };
+            // region：用户被限定的站点（""=不受限，"NA"=没有编辑权限），前端据此判断，服务端另有校验
+            string region = SiteScope.GetEditRegion(userLogin.Permission, function);
+            var res = new { cbsd, cbsg, cbnc, cbuk, all, pm, region };
             context.Response.Write(JsonConvert.SerializeObject(res));
         }
 
@@ -6512,8 +6620,11 @@ namespace PDXmodelBase.HuData
             bool cbsd = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBSD view only");
             bool cbsg = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBSG view only");
             bool cbnc = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBNC view only");
+            bool cbuk = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "CBUK view only");
             bool all = ojbReportRule.GetUserFunctions(userLogin.Permission, function, "view");
-            var res = new { cbsd, cbsg, cbnc, all };
+            // region：用户被限定的站点（""=不受限，"NA"=没有查看权限）
+            string region = SiteScope.GetViewRegion(userLogin.Permission, function);
+            var res = new { cbsd, cbsg, cbnc, cbuk, all, region };
             context.Response.Write(JsonConvert.SerializeObject(res));
         }
 

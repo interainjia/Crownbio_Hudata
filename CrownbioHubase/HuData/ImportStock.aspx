@@ -69,6 +69,7 @@
            <input id="Radio2" type="radio" name="S_region" value="CBSD"/>CBSD
              <input id="Radio3" type="radio" name="S_region" value="CBSG"/>CBSG
            <input id="Radio4" type="radio" name="S_region" value="CBNC"/>CBNC
+             <input id="Radio5" type="radio" name="S_region" value="CBUK"/>CBUK
            </td>
         </tr>
             <tr>

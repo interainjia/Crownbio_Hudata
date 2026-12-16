@@ -158,6 +158,19 @@ namespace PDXmodelBase.HuData
                     Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(Request["S_Region"].ToString()));
                 }
             }
+            // 站点隔离：导出走的是另一条查询，这里必须和 Getdatagrid.ashx 的列表用同一套限制，
+            // 否则只持有 "CBxx view only" 的用户可以通过 Export 拿到全部站点的数据。
+            SYS_USER userLogin = CacheHelper.getCurrentUser();
+            string viewRegion = SiteScope.GetViewRegion(userLogin.Permission, "SpecimenStocks");
+            if (viewRegion == SiteScope.None)
+            {
+                Clause += "AND (1 = 0)";
+            }
+            else if (viewRegion != SiteScope.All)
+            {
+                column = SPECIMEN_STOCK.REGION_FIELD;
+                Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(viewRegion));
+            }
             paraList.Clause = Clause;
             return paraList;
         }

@@ -3461,32 +3461,18 @@ namespace PDXmodelBase.HuData
                 }
             }
            
+            // 站点隔离：只持有 "CBxx view only"（没有普通 view）的角色，只能看到本站点的库存。
+            // 原来 CBSD / CBSG / CBNC 逐个 if-else，现统一走 SiteScope，新增站点不用再改这里。
             SYS_USER userLogin = CacheHelper.getCurrentUser();
-            bool havePerm0 = ojbReportRule.GetUserFunctions(userLogin.Permission, "SpecimenStocks", "view");
-            if (!havePerm0)
+            string viewRegion = SiteScope.GetViewRegion(userLogin.Permission, "SpecimenStocks");
+            if (viewRegion == SiteScope.None)
             {
-                bool havePerm = ojbReportRule.GetUserFunctions(userLogin.Permission, "SpecimenStocks", "CBSD view only");
-                if (havePerm)
-                {
-                    column = SPECIMEN_STOCK.REGION_FIELD;
-                    Clause += string.Format("AND ({0}.{1} = 'CBSD')", SPECIMEN_STOCK.TABLE_NAME, column);
-                }
-                else {
-                    bool havePerm2 = ojbReportRule.GetUserFunctions(userLogin.Permission, "SpecimenStocks", "CBSG view only");
-                    if (havePerm2)
-                    {
-                        column = SPECIMEN_STOCK.REGION_FIELD;
-                        Clause += string.Format("AND ({0}.{1} = 'CBSG')", SPECIMEN_STOCK.TABLE_NAME, column);
-                    }
-                    else {
-                        bool havePerm3 = ojbReportRule.GetUserFunctions(userLogin.Permission, "SpecimenStocks", "CBNC view only");
-                        if (havePerm3)
-                        {
-                            column = SPECIMEN_STOCK.REGION_FIELD;
-                            Clause += string.Format("AND ({0}.{1} = 'CBNC')", SPECIMEN_STOCK.TABLE_NAME, column);
-                        }
-                    }
-                }
+                Clause += "AND (1 = 0)";
+            }
+            else if (viewRegion != SiteScope.All)
+            {
+                column = SPECIMEN_STOCK.REGION_FIELD;
+                Clause += string.Format("AND ({0}.{1} = {2})", SPECIMEN_STOCK.TABLE_NAME, column, SqlSafe.Str(viewRegion));
             }
             
             if (context.Request["S_Region"] != null)
@@ -4168,9 +4154,28 @@ namespace PDXmodelBase.HuData
             }
             column = TISSUE_WITHDRAW.CONFIRM_FIELD;
             Clause += string.Format(" AND ({0}.{1} = 'No')", TISSUE_WITHDRAW.TABLE_NAME, column);
+            Clause += TissueWithdrawRegionClause();
 
             paraList.Clause = Clause;
             return paraList;
+        }
+
+        /// <summary>
+        /// Tissue_Withdraw 没有 Region 列，站点体现在 Location_ID 路径里（CrownBio:PDX-UK:...），
+        /// 所以按路径前缀过滤。只持有 "CBxx view only" 的角色才会被限制。
+        /// </summary>
+        private string TissueWithdrawRegionClause()
+        {
+            SYS_USER userLogin = CacheHelper.getCurrentUser();
+            string viewRegion = SiteScope.GetViewRegion(userLogin.Permission, "TissueWithdraw");
+            if (viewRegion == SiteScope.All) return "";
+            if (viewRegion == SiteScope.None) return " AND (1 = 0)";
+
+            string prefix = SiteScope.LocationPrefix(viewRegion);
+            if (prefix.Length == 0) return " AND (1 = 0)";
+
+            return string.Format(" AND ({0}.{1} like {2})"
+                , TISSUE_WITHDRAW.TABLE_NAME, TISSUE_WITHDRAW.LOCATION_ID_FIELD, SqlSafe.Str(prefix + ":%"));
         }
 
         private ParamCollection queryTissueWithdraw_Completed(HttpContext context)
@@ -4213,6 +4218,7 @@ namespace PDXmodelBase.HuData
             }
             column = TISSUE_WITHDRAW.CONFIRM_FIELD;
             Clause += string.Format(" AND ({0}.{1} = 'Yes')", TISSUE_WITHDRAW.TABLE_NAME, column);
+            Clause += TissueWithdrawRegionClause();
 
             paraList.Clause = Clause;
             return paraList;

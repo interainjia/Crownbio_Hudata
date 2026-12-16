@@ -126,24 +126,9 @@ function getdgSpecimenStocks() {
         return;
     }
 
-    var locationVal = $('#S_Region').val(); // 默认用用户选的
-
-    // 根据权限强制设置 S_Location
-    if (msg.all === true) {
-        locationVal = $('#S_Region').val();
-    }
-    else if (msg.cbnc === true) {
-        locationVal = "CBNC";
-    }
-    else if (msg.cbsd === true) {
-        locationVal = "CBSD";
-    }
-    else if (msg.cbsg === true) {
-        locationVal = "CBSG";
-    }
-    else {
-        locationVal = "NA"; // 没有权限查看任何数据
-    }
+    // msg.region 由服务端 SiteScope 给出：""=不受站点限制，"NA"=没有查看权限，否则是站点码
+    // 服务端查询也会再做一次同样的限制，这里只是让页面显示一致
+    var locationVal = regionFilterValue(msg);
 
     var params = {
         model_id: $('#searchModel_ID').val()
@@ -165,17 +150,10 @@ function getdgSpecimenStocks() {
 function bindGrid() {
     // 1. 先获取你之前定义的参数对象
     var msg = CheckIsRole_View();
-    var locationVal = "NA";
-
-    if (msg) {
-        if (msg.all === true) locationVal = $('#S_Region').val();
-        else if (msg.cbnc === true) locationVal = "CBNC";
-        else if (msg.cbsd === true) locationVal = "CBSD";
-        else if (msg.cbsg === true) locationVal = "CBSG";
-    }
+    var locationVal = regionFilterValue(msg);
 
     var params = {
-        S_Location: locationVal // 传入处理后的位置权限
+        S_Region: locationVal // 传入处理后的站点限制（后台读的是 S_Region）
     };
 
     $('#dgSpecimenStocks').datagrid({
@@ -430,14 +408,16 @@ var CheckIsRole_Edit = function (callback) {
         async: false,
         url: "Person.ashx?M=CheckIsRole_Edit&_modulepPge=SpecimenStocks"
     }).done(function (msg) {
-        if (msg.all) {
+        // msg.region：""=不受站点限制，"NA"=没有编辑权限，否则是站点码（CBSD/CBSG/CBNC/CBUK）
+        // 原来逐个站点 if-else 且漏了 CBSG，现统一按 region 判断；服务端 Save_SpecimenStocks 另有校验
+        var region = msg.region;
+        if (region === undefined || region === null) {
+            region = ""; // 兼容旧响应
+        }
+        if (region === "" || region === "NA") {
             value = true;
         }
-        else if (msg.cbsd && $('#txtRegion').val() != "CBSD") {
-            $.messager.alert("info", "Permission Denied", "info", null);
-            value = false;
-        }
-        else if (msg.cbnc && $('#txtRegion').val() != "CBNC") {
+        else if (($('#txtRegion').val() || "") !== "" && $('#txtRegion').val() != region) {
             $.messager.alert("info", "Permission Denied", "info", null);
             value = false;
         }
@@ -446,6 +426,27 @@ var CheckIsRole_Edit = function (callback) {
         }
         callback(value);
     });
+}
+
+// 把 CheckIsRole_View 的结果换算成传给后台的 Region 过滤值
+function regionFilterValue(msg) {
+    if (!msg) {
+        return "NA";
+    }
+    var region = msg.region;
+    if (region === undefined || region === null) {
+        // 兼容旧响应：回退到按各站点标志判断
+        if (msg.all === true) return $('#S_Region').val();
+        if (msg.cbuk === true) return "CBUK";
+        if (msg.cbnc === true) return "CBNC";
+        if (msg.cbsd === true) return "CBSD";
+        if (msg.cbsg === true) return "CBSG";
+        return "NA";
+    }
+    if (region === "") {
+        return $('#S_Region').val(); // 不受站点限制，用用户自己选的
+    }
+    return region; // "NA" 表示没有权限，后台会返回空结果
 }
 
 function Save() {

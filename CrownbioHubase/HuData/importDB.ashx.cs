@@ -1375,7 +1375,14 @@ namespace PDXmodelBase.HuData
                         newRow[15] = cells[i, 15].StringValue.Trim();
                         newRow[16] = i.ToString();
 
+                        // 站点隔离：被限定站点的用户，不管页面上选了哪个 Region，一律按自己的站点入库，
+                        // 否则 CBUK 的人可以把数据导成 CBNC，绕过隔离。不受限的用户按页面选择。
                         string S_region = context.Request["S_region"] ?? "";
+                        string importRegion = SiteScope.GetEditRegion(CacheHelper.getCurrentUser().Permission, "SpecimenStocks");
+                        if (importRegion != SiteScope.All && importRegion != SiteScope.None)
+                        {
+                            S_region = importRegion;
+                        }
                         newRow[17] = S_region;
                         //ANIMAL_INFO havaData = animals.Find(delegate(ANIMAL_INFO perm) { return perm.MODEL_ID == newRow[0].ToString() && perm.RN == newRow[1].ToString() && perm.PN == newRow[2].ToString() && perm.ANIMAL_NUMBER == newRow[4].ToString(); });
                         //if (havaData != null)

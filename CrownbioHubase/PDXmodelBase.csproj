@@ -2566,6 +2566,7 @@
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="CommonClass\AppConfig.cs" />
     <Compile Include="CommonClass\SafeUpload.cs" />
+    <Compile Include="CommonClass\SiteScope.cs" />
     <Compile Include="HudataController.cs" />
     <Compile Include="HuData\ChangeUsers.aspx.cs">
       <DependentUpon>ChangeUsers.aspx</DependentUpon>

@@ -1,4 +1,45 @@
-﻿# 2026.12.07
+﻿# 2026.12.16
+
+## CBUK 站点隔离：Specimen Stocks / Tissue Withdraw / Storage Maps
+
+新增 `CBUK view only` / `CBUK edit only` 权限，并在三个页面加上按站点过滤的逻辑，让 `CBUK Tissue Bank`、`CBUK Bank View` 只看得到 CBUK（Stock Locations 里的 `PDX-UK` 节点）的数据。发布步骤与顺序见 `Deploy/Scripts/README.md`。
+
+**站点判定的依据**：`Specimen_Stock` 有 `Region` 列，直接按它过滤；`Tissue_Withdraw` 和 `Location` 没有 `Region` 列，站点体现在 `Location_ID` / `AID` 路径里（`CrownBio:PDX-UK:Freezer01:Rack24:Box576`），按路径前缀过滤。站点与部门节点的对应关系放在 Web.config 的 `SiteRegions`，加新站点不用改代码。
+
+- **新增 `CommonClass/SiteScope.cs`**：统一判断"当前用户在某个功能上被限定到哪个站点"（`""`=不受限、`"NA"`=无权限、否则是站点码），以及 Location 路径与站点的互转、位置树节点是否可见。原来 CBSD / CBSG / CBNC 在各处逐个 `if-else` 硬编码，现在集中到这里
+- **Web.config**（不在 git 里，服务器要手工改，见 `Deploy/SERVER-SETUP.md` 第 2 节）：`UserViewRight` 加 `CBUK view only`、`UserEditRight` 加 `CBUK edit only`、新增 `SiteRegions`
+- **Specimen Stocks**：
+  - `Getdatagrid.ashx.cs` `queryTissueStock` 的站点过滤改用 SiteScope（含 CBUK）
+  - `SpecimenStocks.aspx.cs` `queryTissueStock()`（**Export 导出**）原来完全没有站点过滤，只认页面提交的 `S_Region`，受限用户可以导出全部站点的数据，现补上与列表一致的限制
+  - `Person.ashx.cs` `Save_SpecimenStocks`、`deleteSpecimenStocks` 原来没有任何服务端权限校验，绕过页面直接 POST 即可改/删任意站点的数据，现加上站点校验；新建记录按用户所属站点写入 `Region`
+  - `SpecimenStocks.js` 改用后台返回的 `region` 字段判断（原来逐个站点 `if-else`，且 `CheckIsRole_Edit` 漏判了 CBSG）；`bindGrid` 初始参数名 `S_Location` 改为后台实际读取的 `S_Region`
+- **Tissue Withdraw**：`queryTissueWithdraw` / `queryTissueWithdraw_Completed` 两个页签按 `Location_ID` 路径前缀过滤；`ConfirmWithDraw` / `CancelWithDraw` 加服务端站点校验。该页面原来没有任何 edit 权限项，校验只对"明确被限定到某个站点"的用户生效，现有用户的 Confirm / Cancel 不受影响
+- **Storage Maps / Stock Locations**：两页共用 `GetGenedata.ashx?M=Locations`，受限用户的位置树只保留 `CrownBio > PDX-UK` 那一支；`Person.ashx.cs` 的 `SetMaps_location`、`edit_Locations` 再挡一道，防止直接拿别站点的 Location_ID 读盒内样本。Specimen Stocks 里选库位的 `LocationID_Select` 同样过滤
+  - 位置树的限制范围取 `StorageMaps` 与 `Locations` 两个功能的并集判断：**只有当某个功能把用户限定到站点时才限制**。否则像 `PDX Project Register` 这种只有 `Locations`、没有 `StorageMaps` 权限的角色会被误判成"无权限"，整棵树被滤空
+- **System Management → Import Stocks**：`ImportStock.aspx` Region 增加 CBUK 单选项；`importDB.ashx.cs` 对受限用户强制按其站点入库，避免 CBUK 的人把数据导成 CBNC
+- **脚本 `Deploy/Scripts/2026-12-16_Add_CBUK_Site_Scope.sql`**：
+  - `HUBASE_FUNCTION` 补功能项：Specimen Stocks 加 CBUK；Tissue Withdraw、Storage Maps 原来一个站点变体都没有，四个站点一次补齐（本次只把 CBUK 授给 CBUK 角色，以后要隔离别的站点在 Role Management 勾一下即可）
+  - CBUK 两个角色：三个页面改用 `CBUK xxx only`，并清掉从 CBNC 复制来的站点权限
+  - **修正 CBNC Tissue Bank / CBNC Bank View**：它们同时持有 `SpecimenStocks|view` 和 `CBNC view only`，而代码里只要有普通 `view`，`CBxx view only` 就不生效 —— 隔离一直是失效的，实际能看到全部站点。去掉普通 `view` / `edit` 后才真正生效，**这会收窄现有 CBNC 用户看到的数据范围**
+  - `CBSD Tissue Bank`、`CBSG Tissue Bank`、`Global BD/SD Group` 有同样的冲突，本次未处理，脚本第 6 节会列出来，第 8 节附了修正脚本
+- **新增验收程序 `Deploy/Scripts/SiteScopeTests/`**：一条 PowerShell 命令跑 103 项检查，覆盖站点路径判定、各角色被解析成的范围、页面入口判定。运行时的 appSettings 和连接串从指定的 Web.config 抽取，所以服务器 Web.config 漏改 CBUK 项会被直接查出来；发布前后各跑一次
+- **已知限制**：`RoutineMaintain` / `NewModel` / `Validation` / `Revival` 四个页面不在本次范围内，没有 CBUK 变体，CBUK 角色在这四个页面上没有权限（见脚本第 7 节）；`Person.ashx.cs` 约 4884 行 RoutineMaintain 的 `row.LOCATION` 赋值仍只认 CBSD / CBSG / CBNC
+- 需要重新编译发布 `PDXmodelBase`
+
+---
+# 2026.12.16
+
+## 新增角色：CBUK Tissue Bank、CBUK Bank View（Prod 导入脚本）
+
+- 新增 `Deploy/Scripts/2026-12-16_Add_CBUK_Roles.sql`：在 Role Management（`SYS_ROLE`）中建两个角色，权限（`SYS_PERM`）分别完整复制自 `CBNC Tissue Bank`、`CBNC Bank View`
+- 脚本复刻 `RoleFunction.aspx.cs` 的保存逻辑：`ROLE_NO` 由 `SYS_NO`(NO_TYPE='R', YYMM='R') 取号，格式 `R` + 5 位补零（同 `SeqNoRule.getSeqNo("R", 5)`）；`IS_ENABLED='Y'`、`IS_ADMIN='N'`；`ROLE_ID` / `PERM_ID` 由 IDENTITY 生成
+- 源角色按 `ROLE_NAME` 查找而非写死 `ROLE_NO`（各环境 `ROLE_NO` 不一致）；前置校验不通过则不做任何写入；写入在单个事务内，提交前比对新旧角色权限集合，不一致即回滚；重复执行不会产生重复角色或重复权限
+- 脚本内附回退脚本、给用户分配角色的可选脚本
+- **已知限制**：`HUBASE_FUNCTION` 目前只有 `CBSD` / `CBSG` / `CBNC` 三套站点权限（`Operate` 列），没有 `CBUK`；`Person.ashx.cs` 的 `CheckIsRole_Edit` / `CheckIsRole_View` 也只判断这三个站点。因此复制过来的权限仍是 CBNC 站点范围，若要真正按 CBUK 站点隔离数据，需另行新增 `CBUK edit only` / `CBUK view only` 功能项并改代码
+- 未改动任何页面或代码，无需重新编译发布
+
+---
+# 2026.12.07
 
 ## 界面美化：会话超时页、无权限/出错页
 

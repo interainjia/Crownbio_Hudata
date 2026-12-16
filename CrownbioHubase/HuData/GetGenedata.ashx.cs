@@ -460,6 +460,8 @@ namespace PDXmodelBase.HuData
                 data = bll.Select(queryChild2(aid), "Name", typeof(LOCATION));
             }
             List<LOCATION> sortData = data.ConvertAll<LOCATION>(LOCATION.Convert);
+            // 站点隔离：被限定站点的用户只能把库存放到本站点的库位下
+            sortData = FilterLocationsByRegion(sortData, "SpecimenStocks");
             for (int i = 0; i < sortData.Count; i++)
             {
 
@@ -596,6 +598,9 @@ namespace PDXmodelBase.HuData
                 data = bll.Select(queryChild2(aid), "Name", typeof(LOCATION));
             }
             List<LOCATION> sortData = data.ConvertAll<LOCATION>(LOCATION.Convert);
+            // 站点隔离：只持有 "CBxx view only" 的角色，位置树上只保留本站点那一支
+            // （Storage Maps 与 Stock Locations 共用本接口，两边一起生效）
+            sortData = FilterLocationsByRegion(sortData, "StorageMaps", "Locations");
             for (int i = 0; i < sortData.Count; i++)
             {
 
@@ -868,6 +873,18 @@ namespace PDXmodelBase.HuData
             }
             paraList.Clause = Clause;
             return paraList;
+        }
+
+        /// <summary>
+        /// 按当前用户的站点权限过滤位置树节点。不受限的用户原样返回。
+        /// 根节点 CrownBio 始终保留，否则树展不开。
+        /// </summary>
+        private static List<LOCATION> FilterLocationsByRegion(List<LOCATION> nodes, params string[] functions)
+        {
+            SYS_USER userLogin = CacheHelper.getCurrentUser();
+            string region = SiteScope.GetViewRegionForFilter(userLogin.Permission, functions);
+            if (region == SiteScope.All) return nodes;
+            return nodes.Where(n => SiteScope.IsLocationVisible(n.AID, region)).ToList();
         }
 
         private static ParamCollection queryChild2(string aid)
