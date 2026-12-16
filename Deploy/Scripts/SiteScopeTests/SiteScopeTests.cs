@@ -112,51 +112,50 @@ public static class SiteScopeTests
     // =================================================================
     private static void GroupB_RoleScope()
     {
-        Title("B 组 · CBUK Tissue Bank：三个页面都限定到 CBUK");
-        Scope("CBUK Tissue Bank", "SpecimenStocks", "CBUK", "CBUK");
-        Scope("CBUK Tissue Bank", "TissueWithdraw", "CBUK", SiteScope.None);
-        Scope("CBUK Tissue Bank", "StorageMaps",    "CBUK", SiteScope.None);
+        string[] pages = { "SpecimenStocks", "TissueWithdraw", "StorageMaps" };
 
-        Title("B 组 · CBUK Bank View：只读");
-        Scope("CBUK Bank View", "SpecimenStocks", "CBUK", SiteScope.None);
-        Scope("CBUK Bank View", "TissueWithdraw", "CBUK", SiteScope.None);
-        Scope("CBUK Bank View", "StorageMaps",    "CBUK", SiteScope.None);
+        // 三个页面上的目标状态：
+        //   CBxx Tissue Bank  查看和编辑都限定到本站点
+        //   CBxx Bank View    只能查看本站点，没有编辑权
+        Title("B 组 · 各站点 Tissue Bank：查看和编辑都限定到本站点");
+        foreach (string region in new[] { "CBNC", "CBSD", "CBSG", "CBUK" })
+            foreach (string page in pages)
+                Scope(region + " Tissue Bank", page, region, region);
 
-        Title("B 组 · CBUK 角色不该残留 CBNC 的站点权限");
-        Scope("CBUK Tissue Bank", "RoutineMaintain", SiteScope.None, SiteScope.None);
-        Scope("CBUK Tissue Bank", "NewModel",        SiteScope.None, SiteScope.None);
-        Scope("CBUK Tissue Bank", "Validation",      SiteScope.None, SiteScope.None);
-        Scope("CBUK Tissue Bank", "Revival",         SiteScope.None, SiteScope.None);
+        // CBSD / CBSG 没有 Bank View 角色
+        Title("B 组 · 各站点 Bank View：只能查看本站点，没有编辑权");
+        foreach (string region in new[] { "CBNC", "CBUK" })
+            foreach (string page in pages)
+                Scope(region + " Bank View", page, region, SiteScope.None);
 
-        Title("B 组 · CBNC 角色：Specimen Stocks 的隔离现在真正生效");
-        Scope("CBNC Tissue Bank", "SpecimenStocks", "CBNC", "CBNC");
-        Scope("CBNC Bank View",   "SpecimenStocks", "CBNC", SiteScope.None);
+        Title("B 组 · CBUK 角色不该残留从 CBNC 复制来的站点权限");
+        foreach (string fn in new[] { "RoutineMaintain", "NewModel", "Validation", "Revival" })
+            Scope("CBUK Tissue Bank", fn, SiteScope.None, SiteScope.None);
 
-        Title("B 组 · CBNC 角色：Tissue Withdraw / Storage Maps 本次不动，仍不受限");
-        Scope("CBNC Tissue Bank", "TissueWithdraw", SiteScope.All, SiteScope.None);
-        Scope("CBNC Tissue Bank", "StorageMaps",    SiteScope.All, SiteScope.None);
-
-        // TissueWithdraw / StorageMaps 从来没有过普通 edit 功能项，所以编辑范围一律是 NA。
-        // Person.ashx.cs 的 CheckWithdrawRegion 对这种情况会回退到查看范围，
-        // 不受限的用户 Confirm / Cancel 照常，不会被误伤。
         Title("B 组 · Admin 不受限");
         Scope("Admin", "SpecimenStocks", SiteScope.All, SiteScope.All);
+        // Admin 在这两个页面上持有的是普通 view，而它们从来没有普通 edit 功能项，
+        // 所以编辑范围是 NA。Person.ashx.cs 的 CheckWithdrawRegion 对这种情况会回退到
+        // 查看范围，不受限的用户 Confirm / Cancel 照常，不是 bug。
         Scope("Admin", "TissueWithdraw", SiteScope.All, SiteScope.None);
         Scope("Admin", "StorageMaps",    SiteScope.All, SiteScope.None);
 
         Title("B 组 · 位置树的限制范围（Storage Maps 与 Stock Locations 共用一个接口）");
-        TreeScope("CBUK Tissue Bank", "CBUK");
-        TreeScope("CBUK Bank View",   "CBUK");   // 不能被不受限的 Locations|view 架空
+        foreach (string region in new[] { "CBNC", "CBSD", "CBSG", "CBUK" })
+            TreeScope(region + " Tissue Bank", region);
+        // 这两个角色还持有不受限的 Locations|view，不能让它把站点限制架空
+        TreeScope("CBNC Bank View", "CBNC");
+        TreeScope("CBUK Bank View", "CBUK");
         // 回归点：这个角色只有 Locations 权限、没有 StorageMaps 权限。
         // 若只按 StorageMaps 判断会得到 NA，整棵位置树被滤空。
         TreeScope("PDX Project Register", SiteScope.All);
-        TreeScope("Admin",                SiteScope.All);
-        TreeScope("CBNC Tissue Bank",     SiteScope.All);
-        TreeScope("Tissue Bank QC",       SiteScope.All);
+        TreeScope("Admin",          SiteScope.All);
+        TreeScope("Tissue Bank QC", SiteScope.All);
 
-        Title("B 组 · 现状快照：本次未处理的角色（若以后执行了站点脚本第 8 节，这几项会变）");
-        Scope("CBSD Tissue Bank", "SpecimenStocks", SiteScope.All, SiteScope.All);
-        Scope("CBSG Tissue Bank", "SpecimenStocks", SiteScope.All, SiteScope.All);
+        // 这个角色在 Specimen Stocks 上同时持有 view 和 CBSD view only，按设计是不受限。
+        // 对一个 Global 角色来说这就是想要的效果，所以 2026-12-16 的脚本没有动它。
+        Title("B 组 · Global BD/SD Group 有意保持不受限");
+        Scope("Global BD/SD Group", "SpecimenStocks", SiteScope.All, SiteScope.None);
     }
 
     // =================================================================
@@ -178,14 +177,24 @@ public static class SiteScopeTests
         }
 
         Title("C 组 · 编辑权：Tissue Bank 有、Bank View 没有");
+        foreach (string region in new[] { "CBNC", "CBSD", "CBSG", "CBUK" })
+        {
+            PermCollection bank = PermsOf(region + " Tissue Bank");
+            if (bank == null) continue;
+            foreach (string page in pages)
+                Check(region + " Tissue Bank 可编辑 " + page,
+                      ojbReportRule.GetUserFunctions2(bank, page, editRights), true);
+        }
+        foreach (string region in new[] { "CBNC", "CBUK" })
+        {
+            PermCollection view = PermsOf(region + " Bank View");
+            if (view == null) continue;
+            foreach (string page in pages)
+                Check(region + " Bank View 不可编辑 " + page,
+                      ojbReportRule.GetUserFunctions2(view, page, editRights), false);
+        }
+
         PermCollection ukBank = PermsOf("CBUK Tissue Bank");
-        PermCollection ukView = PermsOf("CBUK Bank View");
-        if (ukBank != null)
-            Check("CBUK Tissue Bank 可编辑 Specimen Stocks",
-                  ojbReportRule.GetUserFunctions2(ukBank, "SpecimenStocks", editRights), true);
-        if (ukView != null)
-            Check("CBUK Bank View 不可编辑 Specimen Stocks",
-                  ojbReportRule.GetUserFunctions2(ukView, "SpecimenStocks", editRights), false);
 
         // 反证：服务器 Web.config 如果忘了加 CBUK view only，CBUK 用户三个页面都会跳 Error.aspx。
         // 这里用旧的 right 列表跑一遍，确认症状就是这个，便于现场排查。

@@ -10,13 +10,13 @@ sqlcmd -S <PROD_SERVER> -d HuData -E -i <脚本>
 
 脚本都带 UTF-8 BOM，sqlcmd 能自动识别中文；若终端仍显示乱码，加 `-f 65001`。
 
-`SiteScopeTests/` 是 CBUK 站点隔离的自动验收程序，用法见该目录的 README。
+`SiteScopeTests/` 是站点隔离的自动验收程序，用法见该目录的 README。
 
 ---
 
 ## 2026-12-16 CBUK 站点
 
-两个脚本 + 一次代码发布，**必须按下面的顺序**，中间不要让用户登录操作 Tissue Bank 页面。
+三个脚本 + 一次代码发布，**必须按下面的顺序**，中间不要让用户登录操作 Tissue Bank 页面。
 
 ### 1. `2026-12-16_Add_CBUK_Roles.sql`
 
@@ -44,7 +44,24 @@ sqlcmd -S <PROD_SERVER> -d HuData -E -i <脚本>
 
 **这一步会收窄现有 CBNC 用户在 Specimen Stocks 页面看到的数据范围，上线前与 CBNC 方确认。** 不想动 CBNC 的话，把脚本第 5 节整段注释掉。
 
-### 4. 发布后验收
+### 4. `2026-12-16_Site_Scope_CBSD_CBSG_CBNC.sql`
+
+把 CBSD / CBSG / CBNC 的站点隔离也做实，目标状态：
+
+| 角色 | 三个页面上应有的权限 |
+|---|---|
+| `CBxx Bank View` | 只有 `CBxx view only` |
+| `CBxx Tissue Bank` | `CBxx view only` + `CBxx edit only` |
+
+做法是把这些角色上的普通 `view` / `edit` 删掉。在 Role Management 页面勾上 `CBxx view only` **不会**自动取消 `view`，两个都在时代码按「不受限」处理，站点限制等于没加 —— 所以光勾界面是不够的。
+
+只在角色确实持有对应的 `CBxx view only` / `CBxx edit only` 时才删，不会把角色删成没有权限。
+
+**这一步会收窄 CBSD / CBSG / CBNC 用户在三个页面上看到的数据范围。** 不需要某个站点的话，把脚本开头 `@Roles` 列表里对应的行删掉。
+
+`Global BD/SD Group` 有意不动 —— 它在 Specimen Stocks 上同时持有 `view` 和 `CBSD view only`，按设计是不受限，对一个 Global 角色来说就是想要的效果。
+
+### 5. 发布后验收
 
 **先跑自动验收**（会一次性查出代码、数据库权限、Web.config 三边对不对得上）：
 
@@ -66,4 +83,4 @@ cd Deploy\Scripts\SiteScopeTests
 
 ### 回退
 
-两个脚本尾部都带回退脚本，按 **3 → 1** 的顺序回退；代码回退到上一个版本即可（Web.config 的三个 key 留着不影响旧代码）。
+三个脚本尾部都带回退脚本，按 **4 → 3 → 1** 的顺序回退；代码回退到上一个版本即可（Web.config 的三个 key 留着不影响旧代码）。

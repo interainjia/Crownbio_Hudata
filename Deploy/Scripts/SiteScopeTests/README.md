@@ -1,6 +1,8 @@
-﻿# SiteScopeTests —— CBUK 站点隔离验收程序
+﻿# SiteScopeTests —— 站点隔离验收程序
 
-2026-12-16 的 CBUK 站点隔离改造配套的验收程序。发布前后各跑一次，确认代码、数据库权限、Web.config 三边对得上。
+2026-12-16 站点隔离改造配套的验收程序。发布前后各跑一次，确认代码、数据库权限、Web.config 三边对得上。
+
+覆盖四个站点（CBSD / CBSG / CBNC / CBUK）的 `Tissue Bank` 和 `Bank View` 角色，共 136 项检查。
 
 ```powershell
 .\Run-SiteScopeTests.ps1
@@ -43,7 +45,7 @@ C 组里有一条反证：故意用去掉 CBUK 的 right 列表跑一遍，确�
 
 - **`TissueWithdraw` / `StorageMaps` 的编辑范围一律是 `NA`**，Admin 也是 —— 这两个页面历史上就没有普通 `edit` 功能项。`Person.ashx.cs` 的 `CheckWithdrawRegion` 对这种情况会回退到查看范围，不受限的用户 Confirm / Cancel 照常，不是 bug。
 - **`PDX Project Register` 的位置树范围必须是"不受限"** —— 这个角色只有 `Locations` 权限、没有 `StorageMaps` 权限。如果位置树只按 `StorageMaps` 判断，它会被当成"无权限"，整棵树被滤空。这是改造过程中实际踩到的回归，专门留了这条。
-- **`CBSD Tissue Bank` / `CBSG Tissue Bank` 的预期是"不受限"** —— 它们和 CBNC 角色有同样的 `view` 冲突，本次没处理。如果以后执行了 `2026-12-16_Add_CBUK_Site_Scope.sql` 第 8 节的可选修正，这两条预期要跟着改成 `CBSD` / `CBSG`。
+- **`Global BD/SD Group` 的预期是"不受限"** —— 它在 Specimen Stocks 上同时持有 `view` 和 `CBSD view only`，按设计是不受限。对一个 Global 角色来说这就是想要的效果，所以脚本有意没动它。
 
 ## 失败了怎么看
 
@@ -51,6 +53,6 @@ C 组里有一条反证：故意用去掉 CBUK 的 right 列表跑一遍，确�
 |---|---|
 | A 组大面积失败，并有 `缺少 appSettings：SiteRegions` 警告 | Web.config 没加 `SiteRegions` |
 | C 组"CBUK 角色打开页面"失败 | `UserViewRight` 没加 `CBUK view only` |
-| B 组 CBUK 角色的范围是 `NA` | `SiteRegions` 缺失，或权限脚本没跑 |
-| B 组 CBUK 角色的范围是空（不受限） | `2026-12-16_Add_CBUK_Site_Scope.sql` 没跑，角色还带着普通 `view` |
+| B 组某站点角色的范围是 `NA` | `SiteRegions` 缺失，或权限脚本没跑 |
+| B 组某站点角色的范围是空（不受限） | 该角色还带着普通 `view` —— 站点脚本没跑，或有人在 Role Management 页面把 `view` 又勾回去了 |
 | `角色不存在：...` | 建角色的脚本没跑，或 Prod 上角色名不一样 |

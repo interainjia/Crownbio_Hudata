@@ -22,7 +22,8 @@
   - CBUK 两个角色：三个页面改用 `CBUK xxx only`，并清掉从 CBNC 复制来的站点权限
   - **修正 CBNC Tissue Bank / CBNC Bank View**：它们同时持有 `SpecimenStocks|view` 和 `CBNC view only`，而代码里只要有普通 `view`，`CBxx view only` 就不生效 —— 隔离一直是失效的，实际能看到全部站点。去掉普通 `view` / `edit` 后才真正生效，**这会收窄现有 CBNC 用户看到的数据范围**
   - `CBSD Tissue Bank`、`CBSG Tissue Bank`、`Global BD/SD Group` 有同样的冲突，本次未处理，脚本第 6 节会列出来，第 8 节附了修正脚本
-- **新增验收程序 `Deploy/Scripts/SiteScopeTests/`**：一条 PowerShell 命令跑 103 项检查，覆盖站点路径判定、各角色被解析成的范围、页面入口判定。运行时的 appSettings 和连接串从指定的 Web.config 抽取，所以服务器 Web.config 漏改 CBUK 项会被直接查出来；发布前后各跑一次
+- **CBSD / CBSG / CBNC 的站点隔离一并做实**（`2026-12-16_Site_Scope_CBSD_CBSG_CBNC.sql`）：`CBxx Bank View` 只保留 `CBxx view only`，`CBxx Tissue Bank` 保留 `CBxx view only` + `CBxx edit only`，删掉这些角色上的普通 `view` / `edit`。在 Role Management 页面勾 `CBxx view only` 不会自动取消 `view`，两个都在时按「不受限」处理，站点限制等于没加 —— 光改界面不够
+- **新增验收程序 `Deploy/Scripts/SiteScopeTests/`**：一条 PowerShell 命令跑 136 项检查，覆盖四个站点的角色、站点路径判定、各角色被解析成的范围、页面入口判定。运行时的 appSettings 和连接串从指定的 Web.config 抽取，所以服务器 Web.config 漏改 CBUK 项会被直接查出来；发布前后各跑一次
 - **已知限制**：`RoutineMaintain` / `NewModel` / `Validation` / `Revival` 四个页面不在本次范围内，没有 CBUK 变体，CBUK 角色在这四个页面上没有权限（见脚本第 7 节）；`Person.ashx.cs` 约 4884 行 RoutineMaintain 的 `row.LOCATION` 赋值仍只认 CBSD / CBSG / CBNC
 - 需要重新编译发布 `PDXmodelBase`
 
