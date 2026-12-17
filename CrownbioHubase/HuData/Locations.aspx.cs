@@ -39,6 +39,17 @@ namespace PDXmodelBase.HuData
                 Response.Write(" <script language='javascript'>location.href='../Error.aspx?LoginType=2'</script>");
                 return;
             }
+
+            // 没有编辑权就关掉位置树的增删改和 Copy / Paste / Save。
+            // CAN_EDIT_LOCATIONS 由 Locations.js 的 init() 读取（它在 document.ready
+            // 里跑，晚于这段启动脚本），服务端 Person.ashx 的 CheckLocationEdit 另有校验。
+            bool havePermEdit = ojbReportRule.GetUserFunctions2(userLogin.Permission, "Locations", AppConfig.UserEditRightList);
+            string editScript = "var CAN_EDIT_LOCATIONS = " + (havePermEdit ? "true" : "false") + ";";
+            if (!havePermEdit)
+            {
+                editScript += "$(function(){ $('#btnSave,#copy,#paste').hide(); });";
+            }
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "LocationsEditRight", editScript, true);
             //if (!IsPostBack)
             //{
 

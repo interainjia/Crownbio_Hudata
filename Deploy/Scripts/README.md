@@ -84,3 +84,30 @@ cd Deploy\Scripts\SiteScopeTests
 ### 回退
 
 三个脚本尾部都带回退脚本，按 **4 → 3 → 1** 的顺序回退；代码回退到上一个版本即可（Web.config 的三个 key 留着不影响旧代码）。
+
+---
+
+## 2026-12-17 Tissue Withdraw 与 Stock Locations 的编辑权限
+
+### `2026-12-17_Edit_Rights_TissueWithdraw_Locations.sql`
+
+这两个页面有真正的写操作（Confirm / Cancel；库位的增删改复制），却从来没有 `edit` 功能项，页面也没有 edit 门。结果是「能不能改」只能从「能不能看」推出来：只读角色 `CBxx Bank View` 一样能 Confirm，任何能打开 Stock Locations 的人都能删库位树。
+
+脚本做三件事：
+
+1. 删掉 `StorageMaps` 的 `CBxx edit only` —— 它是只读页面，4 条功能项没有任何代码读
+2. 新增 `TissueWithdraw|edit`，授给现在就该保留 Confirm/Cancel 的角色
+3. 新增 `Locations|edit` 和 `Locations|CBxx edit only`，按站点授权
+
+授权原则是「谁现在能做，之后还能做」，参数区的两张表可以直接改。只有两类例外，这正是要修的：
+
+| 角色 | 变化 |
+|---|---|
+| `CBNC Bank View`（2 人）、`CBUK Bank View` | 失去 Confirm/Cancel 和库位编辑 |
+| `CBxx Tissue Bank` | 库位编辑收窄到本站点 |
+
+**必须和代码一起发布。** 脚本先跑、代码没发，新功能项没人读，行为不变；**代码先发、脚本没跑，所有人都会失去 Confirm 和库位编辑**。
+
+代码侧同时加了页面 edit 门（隐藏 Confirm/Cancel、位置树的增删改、Copy/Paste/Save）和四个写接口的服务端校验 —— 原来 `CopyLocations`、`SaveLocations_Name`、`Remove_Locations`、`btnSaveLocation` 一处校验都没有。
+
+跑完照例用 `SiteScopeTests` 验收，166 项应全过。

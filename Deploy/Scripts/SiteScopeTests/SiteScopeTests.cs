@@ -112,40 +112,55 @@ public static class SiteScopeTests
     // =================================================================
     private static void GroupB_RoleScope()
     {
-        string[] pages = { "SpecimenStocks", "TissueWithdraw", "StorageMaps" };
+        string[] regions = { "CBNC", "CBSD", "CBSG", "CBUK" };
+        string[] viewOnlyRegions = { "CBNC", "CBUK" };   // CBSD / CBSG 没有 Bank View 角色
 
-        // 三个页面上的目标状态：
-        //   CBxx Tissue Bank  查看和编辑都限定到本站点
-        //   CBxx Bank View    只能查看本站点，没有编辑权
-        Title("B 组 · 各站点 Tissue Bank：查看和编辑都限定到本站点");
-        foreach (string region in new[] { "CBNC", "CBSD", "CBSG", "CBUK" })
-            foreach (string page in pages)
-                Scope(region + " Tissue Bank", page, region, region);
+        // 四个功能的权限模型：
+        //   SpecimenStocks / TissueWithdraw / Locations   有写操作 → view + edit 两条轴
+        //   StorageMaps                                   只读页   → 只有 view
+        Title("B 组 · 各站点 Tissue Bank：看和改都限定到本站点");
+        foreach (string region in regions)
+        {
+            Scope(region + " Tissue Bank", "SpecimenStocks", region, region);
+            Scope(region + " Tissue Bank", "TissueWithdraw", region, region);
+            // Storage Maps 的 CBxx edit only 在 2026-12-17 删掉了：该页没有任何写操作
+            Scope(region + " Tissue Bank", "StorageMaps", region, SiteScope.None);
+            // Stock Locations 的 view 是全局的（按站点过滤走 GetViewRegionForFilter），
+            // 写操作限定到本站点
+            Scope(region + " Tissue Bank", "Locations", SiteScope.All, region);
+        }
 
-        // CBSD / CBSG 没有 Bank View 角色
-        Title("B 组 · 各站点 Bank View：只能查看本站点，没有编辑权");
-        foreach (string region in new[] { "CBNC", "CBUK" })
-            foreach (string page in pages)
-                Scope(region + " Bank View", page, region, SiteScope.None);
+        Title("B 组 · 各站点 Bank View：只能看本站点，哪个页面都不能改");
+        foreach (string region in viewOnlyRegions)
+        {
+            Scope(region + " Bank View", "SpecimenStocks", region, SiteScope.None);
+            Scope(region + " Bank View", "TissueWithdraw", region, SiteScope.None);
+            Scope(region + " Bank View", "StorageMaps",    region, SiteScope.None);
+            Scope(region + " Bank View", "Locations", SiteScope.All, SiteScope.None);
+        }
 
         Title("B 组 · CBUK 角色不该残留从 CBNC 复制来的站点权限");
         foreach (string fn in new[] { "RoutineMaintain", "NewModel", "Validation", "Revival" })
             Scope("CBUK Tissue Bank", fn, SiteScope.None, SiteScope.None);
 
-        Title("B 组 · Admin 不受限");
+        Title("B 组 · 不受限的角色");
         Scope("Admin", "SpecimenStocks", SiteScope.All, SiteScope.All);
-        // Admin 在这两个页面上持有的是普通 view，而它们从来没有普通 edit 功能项，
-        // 所以编辑范围是 NA。Person.ashx.cs 的 CheckWithdrawRegion 对这种情况会回退到
-        // 查看范围，不受限的用户 Confirm / Cancel 照常，不是 bug。
-        Scope("Admin", "TissueWithdraw", SiteScope.All, SiteScope.None);
-        Scope("Admin", "StorageMaps",    SiteScope.All, SiteScope.None);
+        Scope("Admin", "TissueWithdraw", SiteScope.All, SiteScope.All);
+        Scope("Admin", "Locations",      SiteScope.All, SiteScope.All);
+        // Storage Maps 没有 edit 功能项，任何角色的编辑范围都是 NA
+        Scope("Admin",          "StorageMaps", SiteScope.All, SiteScope.None);
+        Scope("Tissue Bank QC", "StorageMaps", SiteScope.All, SiteScope.None);
+        Scope("Tissue Bank QC", "TissueWithdraw", SiteScope.All, SiteScope.All);
+        Scope("Tissue Bank QC", "Locations",      SiteScope.All, SiteScope.All);
+        // 只有 Locations 权限的角色
+        Scope("PDX Project Register", "Locations", SiteScope.All, SiteScope.All);
 
         Title("B 组 · 位置树的限制范围（Storage Maps 与 Stock Locations 共用一个接口）");
-        foreach (string region in new[] { "CBNC", "CBSD", "CBSG", "CBUK" })
+        foreach (string region in regions)
             TreeScope(region + " Tissue Bank", region);
         // 这两个角色还持有不受限的 Locations|view，不能让它把站点限制架空
-        TreeScope("CBNC Bank View", "CBNC");
-        TreeScope("CBUK Bank View", "CBUK");
+        foreach (string region in viewOnlyRegions)
+            TreeScope(region + " Bank View", region);
         // 回归点：这个角色只有 Locations 权限、没有 StorageMaps 权限。
         // 若只按 StorageMaps 判断会得到 NA，整棵位置树被滤空。
         TreeScope("PDX Project Register", SiteScope.All);
@@ -153,7 +168,7 @@ public static class SiteScopeTests
         TreeScope("Tissue Bank QC", SiteScope.All);
 
         // 这个角色在 Specimen Stocks 上同时持有 view 和 CBSD view only，按设计是不受限。
-        // 对一个 Global 角色来说这就是想要的效果，所以 2026-12-16 的脚本没有动它。
+        // 对一个 Global 角色来说这就是想要的效果，所以脚本有意没动它。
         Title("B 组 · Global BD/SD Group 有意保持不受限");
         Scope("Global BD/SD Group", "SpecimenStocks", SiteScope.All, SiteScope.None);
     }
@@ -164,6 +179,9 @@ public static class SiteScopeTests
     private static void GroupC_PageAccess()
     {
         string[] pages = { "SpecimenStocks", "TissueWithdraw", "StorageMaps" };
+        string[] writablePages = { "SpecimenStocks", "TissueWithdraw", "Locations" };
+        string[] regions = { "CBNC", "CBSD", "CBSG", "CBUK" };
+        string[] viewOnlyRegions = { "CBNC", "CBUK" };
         List<string> viewRights = AppConfig.UserViewRightList;
         List<string> editRights = AppConfig.UserEditRightList;
 
@@ -177,22 +195,42 @@ public static class SiteScopeTests
         }
 
         Title("C 组 · 编辑权：Tissue Bank 有、Bank View 没有");
-        foreach (string region in new[] { "CBNC", "CBSD", "CBSG", "CBUK" })
+        foreach (string region in regions)
         {
             PermCollection bank = PermsOf(region + " Tissue Bank");
             if (bank == null) continue;
-            foreach (string page in pages)
+            foreach (string page in writablePages)
                 Check(region + " Tissue Bank 可编辑 " + page,
                       ojbReportRule.GetUserFunctions2(bank, page, editRights), true);
         }
-        foreach (string region in new[] { "CBNC", "CBUK" })
+        // 2026-12-17 起这两个角色不能再 Confirm/Cancel，也不能改库位树
+        foreach (string region in viewOnlyRegions)
         {
             PermCollection view = PermsOf(region + " Bank View");
             if (view == null) continue;
-            foreach (string page in pages)
+            foreach (string page in writablePages)
                 Check(region + " Bank View 不可编辑 " + page,
                       ojbReportRule.GetUserFunctions2(view, page, editRights), false);
         }
+
+        Title("C 组 · 原来能 Confirm/Cancel 和改库位的角色没被误伤");
+        foreach (string role in new[] { "Admin", "Tissue Bank QC", "IDBS.temp" })
+        {
+            PermCollection perm = PermsOf(role);
+            if (perm == null) continue;
+            Check(role + " 可 Confirm/Cancel",
+                  ojbReportRule.GetUserFunctions2(perm, "TissueWithdraw", editRights), true);
+            Check(role + " 可改库位树",
+                  ojbReportRule.GetUserFunctions2(perm, "Locations", editRights), true);
+        }
+        PermCollection liquid = PermsOf("Liquid PDX bank");
+        if (liquid != null)
+            Check("Liquid PDX bank 可 Confirm/Cancel",
+                  ojbReportRule.GetUserFunctions2(liquid, "TissueWithdraw", editRights), true);
+        PermCollection reg = PermsOf("PDX Project Register");
+        if (reg != null)
+            Check("PDX Project Register 可改库位树",
+                  ojbReportRule.GetUserFunctions2(reg, "Locations", editRights), true);
 
         PermCollection ukBank = PermsOf("CBUK Tissue Bank");
 

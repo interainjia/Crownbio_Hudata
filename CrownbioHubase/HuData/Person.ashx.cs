@@ -419,24 +419,53 @@ namespace PDXmodelBase.HuData
         /// Tissue_Withdraw 没有 Region 列，按 Location_ID 路径（CrownBio:PDX-UK:...）判断。
         /// 不受站点限制的用户行为不变。校验不通过时已写回响应，调用方直接 return。
         /// </summary>
+        /// <summary>
+        /// Tissue Withdraw 的 Confirm / Cancel 校验：先看有没有编辑权，再看记录是不是本站点的。
+        /// </summary>
         private bool CheckWithdrawRegion(HttpContext context, BaseList data)
         {
             SYS_USER userLogin = CacheHelper.getCurrentUser();
-            string editRegion = SiteScope.GetEditRegion(userLogin.Permission, "TissueWithdraw");
-            if (editRegion == SiteScope.All) return true;
-
-            // 该页面原来没有任何 edit 权限项，老角色只有 TissueWithdraw|view，
-            // 这里不能因为"查不到 edit 权限"就拒绝，否则现有用户的 Confirm/Cancel 会全部失效。
-            // 只有明确被限定到某个站点的用户才做校验。
-            string viewRegion = SiteScope.GetViewRegion(userLogin.Permission, "TissueWithdraw");
-            string region = editRegion != SiteScope.None ? editRegion
-                          : (viewRegion != SiteScope.All && viewRegion != SiteScope.None ? viewRegion : "");
-            if (region.Length == 0) return true;
+            string region = SiteScope.GetEditRegion(userLogin.Permission, "TissueWithdraw");
+            if (region == SiteScope.None)
+            {
+                context.Response.Write("Permission Denied");
+                return false;
+            }
+            if (region == SiteScope.All) return true;
 
             foreach (TISSUE_WITHDRAW dr in data)
             {
                 string rowRegion = SiteScope.RegionOfLocation(dr.LOCATION_ID);
                 if (!string.Equals(rowRegion, region, StringComparison.OrdinalIgnoreCase))
+                {
+                    context.Response.Write("Permission Denied");
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Stock Locations 的写操作校验：先看有没有编辑权，再看要动的节点是不是本站点的。
+        /// 传入 Location 的 AID（可带 ";ID" 后缀），复制这种涉及两个节点的就都传进来。
+        /// 这里用 RegionOfLocation 精确比对而不是 IsLocationVisible —— 后者对根节点
+        /// CrownBio 返回 true（否则位置树展不开），拿来挡写操作会放过改名、删根节点。
+        /// </summary>
+        private bool CheckLocationEdit(HttpContext context, params string[] aids)
+        {
+            SYS_USER userLogin = CacheHelper.getCurrentUser();
+            string region = SiteScope.GetEditRegion(userLogin.Permission, "Locations");
+            if (region == SiteScope.None)
+            {
+                context.Response.Write("Permission Denied");
+                return false;
+            }
+            if (region == SiteScope.All) return true;
+
+            foreach (string aid in aids)
+            {
+                if (string.IsNullOrEmpty(aid)) continue;
+                if (!string.Equals(SiteScope.RegionOfLocation(aid), region, StringComparison.OrdinalIgnoreCase))
                 {
                     context.Response.Write("Permission Denied");
                     return false;
@@ -855,6 +884,8 @@ namespace PDXmodelBase.HuData
             string txtColumns = context.Request["txtColumns"] ?? "";
             string txtLocation_Type = context.Request["txtLocation_Type"] ?? "";
             DataTable dt = new DataTable();
+            if (!CheckLocationEdit(context, id)) return;
+
             try
             {
                 BaseList deltetData = new BaseList();
@@ -1022,6 +1053,8 @@ namespace PDXmodelBase.HuData
             string msg = "";
             string id = context.Request["id"] ?? "";
           
+            if (!CheckLocationEdit(context, id)) return;
+
             try
             {
                 BaseList deltetData = new BaseList();
@@ -1072,6 +1105,8 @@ namespace PDXmodelBase.HuData
             string msg = "";
             string id = context.Request["id"] ?? "";
             string name = context.Request["name"] ?? "";
+
+            if (!CheckLocationEdit(context, id)) return;
 
             try
             {
@@ -1130,6 +1165,8 @@ namespace PDXmodelBase.HuData
               string targetNode = context.Request["targetNode"] ?? "";//复制到哪个根节点
               string curSrcNode = context.Request["curSrcNode"] ?? "";//复制的节点AID
             
+              if (!CheckLocationEdit(context, targetNode, curSrcNode)) return;
+
               try
               {
                   ParamCollection query1 = new ParamCollection();

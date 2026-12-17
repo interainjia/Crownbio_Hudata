@@ -33,7 +33,16 @@ namespace PDXmodelBase.HuData
                     Response.Write(" <script language='javascript'>location.href='../Error.aspx?LoginType=2'</script>");
                     return;
                 }
-              
+
+                // 没有编辑权就不给 Confirm / Cancel 按钮。服务端 Person.ashx 的
+                // CheckWithdrawRegion 另有校验，这里只是不把按钮摆出来。
+                bool havePermEdit = ojbReportRule.GetUserFunctions2(userLogin.Permission, "TissueWithdraw", AppConfig.UserEditRightList);
+                if (!havePermEdit)
+                {
+                    ScriptManager.RegisterStartupScript(this, this.GetType(), "TissueWithdrawNoEdit",
+                        "$(function(){ $('#btnConfirmWithDraw,#btnCancelWithDraw').hide(); });", true);
+                }
+
             }
         }
 

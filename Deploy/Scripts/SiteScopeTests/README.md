@@ -2,7 +2,7 @@
 
 2026-12-16 站点隔离改造配套的验收程序。发布前后各跑一次，确认代码、数据库权限、Web.config 三边对得上。
 
-覆盖四个站点（CBSD / CBSG / CBNC / CBUK）的 `Tissue Bank` 和 `Bank View` 角色，共 136 项检查。
+覆盖四个站点（CBSD / CBSG / CBNC / CBUK）的 `Tissue Bank` 和 `Bank View` 角色，共 166 项检查。
 
 ```powershell
 .\Run-SiteScopeTests.ps1
@@ -43,7 +43,8 @@ C 组里有一条反证：故意用去掉 CBUK 的 right 列表跑一遍，确�
 
 ## 几个预期值的来由
 
-- **`TissueWithdraw` / `StorageMaps` 的编辑范围一律是 `NA`**，Admin 也是 —— 这两个页面历史上就没有普通 `edit` 功能项。`Person.ashx.cs` 的 `CheckWithdrawRegion` 对这种情况会回退到查看范围，不受限的用户 Confirm / Cancel 照常，不是 bug。
+- **`StorageMaps` 的编辑范围一律是 `NA`**，Admin 也是 —— 它是只读页面，三个接口全是读，2026-12-17 已删掉它的 `CBxx edit only`。有写操作的 `SpecimenStocks` / `TissueWithdraw` / `Locations` 才有 `edit` 那一套。
+- **`Locations` 的查看范围是「不受限」而编辑范围按站点** —— 位置树的按站点过滤走 `GetViewRegionForFilter("StorageMaps", "Locations")`，不看 `Locations` 自己的 view；写操作才查 `GetEditRegion("Locations")`。
 - **`PDX Project Register` 的位置树范围必须是"不受限"** —— 这个角色只有 `Locations` 权限、没有 `StorageMaps` 权限。如果位置树只按 `StorageMaps` 判断，它会被当成"无权限"，整棵树被滤空。这是改造过程中实际踩到的回归，专门留了这条。
 - **`Global BD/SD Group` 的预期是"不受限"** —— 它在 Specimen Stocks 上同时持有 `view` 和 `CBSD view only`，按设计是不受限。对一个 Global 角色来说这就是想要的效果，所以脚本有意没动它。
 

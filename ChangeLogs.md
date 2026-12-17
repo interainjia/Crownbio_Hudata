@@ -1,4 +1,17 @@
-﻿# 2026.12.16
+﻿# 2026.12.17
+
+## Tissue Withdraw 与 Stock Locations 的编辑权限
+
+这两个页面有真正的写操作（Confirm / Cancel；库位的增删改复制），却从来没有 `edit` 功能项，页面也没有 edit 门。于是「能不能改」只能从「能不能看」推出来 —— 只读角色 `CBxx Bank View` 一样能 Confirm，任何能打开 Stock Locations 的人都能删库位树。本次把权限模型补成和 Specimen Stocks 一致的两条轴：`view`/`edit` 管能不能做，`CBxx view/edit only` 管对哪个站点的数据做。
+
+- **Stock Locations 的四个写接口原来零校验**：`CopyLocations`、`SaveLocations_Name`、`Remove_Locations`、`btnSaveLocation` 直接 POST 就能改删任意库位节点，涉及 10 个角色 33 个用户。现已加 `CheckLocationEdit`，先查编辑权，再比对节点所属站点。这里用 `RegionOfLocation` 精确比对而不是 `IsLocationVisible` —— 后者对根节点 `CrownBio` 返回 true（否则位置树展不开），拿来挡写操作会放过改名、删根节点
+- **Tissue Withdraw**：新增 `TissueWithdraw|edit`；`CheckWithdrawRegion` 去掉「查不到 edit 就回退到 view 范围」的临时分支，改成没 `edit` 直接拒绝
+- **Storage Maps 删掉 `CBxx edit only`**：它是只读页面，三个接口全是读，那 4 条功能项没有任何代码读它
+- **页面层**：没有编辑权时隐藏 Confirm/Cancel、位置树的增删改按钮和 Copy/Paste/Save
+- **数据脚本** `Deploy/Scripts/2026-12-17_Edit_Rights_TissueWithdraw_Locations.sql`，**必须和代码一起发布**：代码先发、脚本没跑，所有人都会失去 Confirm 和库位编辑。授权原则是「谁现在能做，之后还能做」，只有 `CBNC Bank View`（2 人）和 `CBUK Bank View` 按设计收回权限，`CBxx Tissue Bank` 的库位编辑收窄到本站点
+- 验收程序扩到 166 项
+
+# 2026.12.16
 
 ## CBUK 站点隔离：Specimen Stocks / Tissue Withdraw / Storage Maps
 

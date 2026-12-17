@@ -1,4 +1,7 @@
 ﻿function init() {
+    // 没有编辑权的用户关掉 zTree 的增删改按钮；页面没注入标志时保持原有行为。
+    setting.edit.enable = (typeof CAN_EDIT_LOCATIONS === 'undefined') ? true : !!CAN_EDIT_LOCATIONS;
+
     $.ajax({
         type: "POST",
         dataType: "json",
