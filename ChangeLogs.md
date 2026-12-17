@@ -10,6 +10,7 @@
 - **页面层**：没有编辑权时隐藏 Confirm/Cancel、位置树的增删改按钮和 Copy/Paste/Save
 - **数据脚本** `Deploy/Scripts/2026-12-17_Edit_Rights_TissueWithdraw_Locations.sql`，**必须和代码一起发布**：代码先发、脚本没跑，所有人都会失去 Confirm 和库位编辑。授权原则是「谁现在能做，之后还能做」，只有 `CBNC Bank View`（2 人）和 `CBUK Bank View` 按设计收回权限，`CBxx Tissue Bank` 的库位编辑收窄到本站点
 - 验收程序扩到 169 项
+- **JS 缓存版本号**：`Locations.js?v=1.0.1` → `1.0.2`，`SpecimenStocks.js?v=1.4` → `1.5`。这两个文件本次改过，不升版本号浏览器会继续用缓存里的旧版，位置树的编辑开关和 Specimen Stocks 的站点判断都不会生效
 
 ## Role Management 的权限项顺序
 
