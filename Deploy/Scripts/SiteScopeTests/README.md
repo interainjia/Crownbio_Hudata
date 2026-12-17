@@ -2,7 +2,7 @@
 
 2026-12-16 站点隔离改造配套的验收程序。发布前后各跑一次，确认代码、数据库权限、Web.config 三边对得上。
 
-覆盖四个站点（CBSD / CBSG / CBNC / CBUK）的 `Tissue Bank` 和 `Bank View` 角色，共 166 项检查。
+覆盖四个站点（CBSD / CBSG / CBNC / CBUK）的 `Tissue Bank` 和 `Bank View` 角色，共 169 项检查。
 
 ```powershell
 .\Run-SiteScopeTests.ps1

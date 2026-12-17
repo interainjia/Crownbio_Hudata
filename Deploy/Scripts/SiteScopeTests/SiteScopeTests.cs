@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using System.Configuration;
 using System.Data.SqlClient;
+using System.Linq;
+using System.Reflection;
 using Crownbio.BLL;
+using Crownbio.Common;
 using Crownbio.Model;
 
 /// <summary>
@@ -34,6 +38,8 @@ public static class SiteScopeTests
         Console.WriteLine();
 
         GroupA_PathLogic();
+
+        GroupD_RoleManagementOrder();
 
         if (string.IsNullOrEmpty(_cs))
         {
@@ -254,6 +260,65 @@ public static class SiteScopeTests
             foreach (string page in pages)
                 Check(role + " 打开 " + page, ojbReportRule.GetUserFunctions2(perm, page, viewRights), true);
         }
+    }
+
+    // =================================================================
+    // D 组：Role Management 页面上权限项的显示顺序（不连库）
+    // =================================================================
+    private static void GroupD_RoleManagementOrder()
+    {
+        Title("D 组 · Role Management 的权限项顺序");
+
+        // RoleFunction.SortOperates 是私有静态方法，用反射调真的那一份，
+        // 免得这里另抄一遍排序规则、两边各对各的。
+        Type page = typeof(ojbReportRule).Assembly.GetType("PDXmodelBase.HuData.RoleFunction");
+        if (page == null)
+        {
+            page = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("PDXmodelBase.HuData.RoleFunction"))
+                .FirstOrDefault(t => t != null);
+        }
+        if (page == null)
+        {
+            Fail("找不到 PDXmodelBase.HuData.RoleFunction");
+            return;
+        }
+
+        MethodInfo sort = page.GetMethod("SortOperates", BindingFlags.NonPublic | BindingFlags.Static);
+        if (sort == null)
+        {
+            Fail("找不到 RoleFunction.SortOperates（改名了？顺序就没人保证了）");
+            return;
+        }
+
+        // 故意按"插入顺序"给，也就是改之前页面上看到的样子
+        string[] asStored =
+        {
+            "view", "CBSD view only", "CBSG view only", "CBNC view only", "CBUK view only",
+            "CBSD edit only", "CBSG edit only", "CBNC edit only", "CBUK edit only",
+            "edit", "PM-edit"
+        };
+        BaseList input = new BaseList();
+        foreach (string op in asStored)
+        {
+            HUBASE_FUNCTION row = new HUBASE_FUNCTION();
+            row.FUNCTION_NAME = "TissueWithdraw";
+            row.OPERATE = op;
+            input.Add(row);
+        }
+
+        IEnumerable sorted = (IEnumerable)sort.Invoke(null, new object[] { input });
+        List<string> got = new List<string>();
+        foreach (HUBASE_FUNCTION row in sorted) got.Add(row.OPERATE);
+
+        string expected = "view | edit | "
+                        + "CBSD view only | CBSD edit only | CBSG view only | CBSG edit only | "
+                        + "CBNC view only | CBNC edit only | CBUK view only | CBUK edit only | "
+                        + "PM-edit";
+        Check("view 第一、edit 第二，站点按 SiteRegions 顺序成对排",
+              string.Join(" | ", got.ToArray()), expected);
+        Check("edit 排在第二位", got.Count > 1 ? got[1] : "(空)", "edit");
+        Check("项数不变", got.Count, asStored.Length);
     }
 
     // =================================================================

@@ -9,7 +9,13 @@
 - **Storage Maps 删掉 `CBxx edit only`**：它是只读页面，三个接口全是读，那 4 条功能项没有任何代码读它
 - **页面层**：没有编辑权时隐藏 Confirm/Cancel、位置树的增删改按钮和 Copy/Paste/Save
 - **数据脚本** `Deploy/Scripts/2026-12-17_Edit_Rights_TissueWithdraw_Locations.sql`，**必须和代码一起发布**：代码先发、脚本没跑，所有人都会失去 Confirm 和库位编辑。授权原则是「谁现在能做，之后还能做」，只有 `CBNC Bank View`（2 人）和 `CBUK Bank View` 按设计收回权限，`CBxx Tissue Bank` 的库位编辑收窄到本站点
-- 验收程序扩到 166 项
+- 验收程序扩到 169 项
+
+## Role Management 的权限项顺序
+
+权限项原来按 `Hubase_Function_Id`（也就是插入顺序）显示，后补的项会掉到列表最下面 —— 刚加的 `TissueWithdraw|edit` 就排在十几项之后，管理员不容易发现。改为按语义排：`view` → `edit` → 各站点成对（`CBSD view only`、`CBSD edit only`、`CBSG ...`，站点顺序取自 Web.config 的 `SiteRegions`）→ 其余（如 `PM-edit`）。
+
+纯显示顺序调整，不动数据。所有功能的权限项都一并变整齐了，同一站点的 view/edit 现在挨在一起，勾选时不容易漏。验收程序加了 3 项用反射调真的 `RoleFunction.SortOperates`，把顺序钉住，以后再补权限项不会又悄悄排到最后。
 
 # 2026.12.16
 

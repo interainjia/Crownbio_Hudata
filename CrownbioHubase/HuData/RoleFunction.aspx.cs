@@ -66,9 +66,81 @@ namespace PDXmodelBase.HuData
         {
             BaseList fdata = bll.Select(query(e.Item.DataItem.ToString()), typeof(HUBASE_FUNCTION));
             DataList newlist = e.Item.FindControl("newdatalit") as DataList;
-            newlist.DataSource = fdata;
+            newlist.DataSource = SortOperates(fdata);
             newlist.DataBind();
      
+        }
+
+        /// <summary>
+        /// 权限项的显示顺序：view、edit，然后按站点成对排（CBSD view only、CBSD edit only、
+        /// CBSG ...），其余排在最后。
+        /// 原来直接用数据库返回的顺序，也就是 Hubase_Function_Id 的插入顺序，后补的权限项
+        /// 会掉到列表最下面 —— 比如 2026-12-17 给 Tissue Withdraw 补的 edit 就排在十几项
+        /// 之后，管理员不容易发现。
+        /// </summary>
+        private static List<HUBASE_FUNCTION> SortOperates(BaseList data)
+        {
+            List<HUBASE_FUNCTION> rows = new List<HUBASE_FUNCTION>();
+            foreach (HUBASE_FUNCTION row in data)
+            {
+                rows.Add(row);
+            }
+
+            rows.Sort(delegate(HUBASE_FUNCTION a, HUBASE_FUNCTION b)
+            {
+                int diff = OperateRank(a.OPERATE).CompareTo(OperateRank(b.OPERATE));
+                if (diff != 0) return diff;
+                diff = RegionRank(a.OPERATE).CompareTo(RegionRank(b.OPERATE));
+                if (diff != 0) return diff;
+                diff = KindRank(a.OPERATE).CompareTo(KindRank(b.OPERATE));
+                if (diff != 0) return diff;
+                return string.Compare(a.OPERATE ?? "", b.OPERATE ?? "", StringComparison.OrdinalIgnoreCase);
+            });
+            return rows;
+        }
+
+        /// <summary>0 = view，1 = edit，2 = 站点限定项，3 = 其余（如 PM-edit）。</summary>
+        private static int OperateRank(string operate)
+        {
+            string op = (operate ?? "").Trim();
+            if (string.Equals(op, "view", StringComparison.OrdinalIgnoreCase)) return 0;
+            if (string.Equals(op, "edit", StringComparison.OrdinalIgnoreCase)) return 1;
+            if (IsSiteOperate(op)) return 2;
+            return 3;
+        }
+
+        /// <summary>站点之间按 Web.config 的 SiteRegions 顺序排，配置里没有的排在后面。</summary>
+        private static int RegionRank(string operate)
+        {
+            string op = (operate ?? "").Trim();
+            if (!IsSiteOperate(op)) return int.MaxValue;
+
+            string region = op.Substring(0, op.IndexOf(' '));
+            IList<string> regions = SiteScope.Regions;
+            for (int i = 0; i < regions.Count; i++)
+            {
+                if (string.Equals(regions[i], region, StringComparison.OrdinalIgnoreCase))
+                {
+                    return i;
+                }
+            }
+            return int.MaxValue;
+        }
+
+        /// <summary>同一个站点内，view only 排在 edit only 前面。</summary>
+        private static int KindRank(string operate)
+        {
+            string op = (operate ?? "").Trim();
+            if (op.EndsWith(" view only", StringComparison.OrdinalIgnoreCase)) return 0;
+            if (op.EndsWith(" edit only", StringComparison.OrdinalIgnoreCase)) return 1;
+            return 2;
+        }
+
+        private static bool IsSiteOperate(string op)
+        {
+            return op.IndexOf(' ') > 0
+                && (op.EndsWith(" view only", StringComparison.OrdinalIgnoreCase)
+                 || op.EndsWith(" edit only", StringComparison.OrdinalIgnoreCase));
         }
         protected void newdatalit_ItemDataBound(object sender, DataListItemEventArgs e)
         {

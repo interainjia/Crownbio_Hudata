@@ -110,4 +110,4 @@ cd Deploy\Scripts\SiteScopeTests
 
 代码侧同时加了页面 edit 门（隐藏 Confirm/Cancel、位置树的增删改、Copy/Paste/Save）和四个写接口的服务端校验 —— 原来 `CopyLocations`、`SaveLocations_Name`、`Remove_Locations`、`btnSaveLocation` 一处校验都没有。
 
-跑完照例用 `SiteScopeTests` 验收，166 项应全过。
+跑完照例用 `SiteScopeTests` 验收，169 项应全过。
