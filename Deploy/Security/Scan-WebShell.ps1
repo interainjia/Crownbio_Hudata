@@ -9,7 +9,8 @@
   检查内容：
    1. 文件内容特征：GeorgHello、Request.Form["pwd"]、ProcessStartInfo、cmd.exe、eval(Request...)、
       Assembly.Load(Convert.FromBase64String…)、蚁剑/冰蝎/哥斯拉常见特征等；
-   2. 不应出现的服务端脚本：.asp .php .jsp .cer .asa .cdx .shtml .soap .rem 等；
+   2. 不应出现的服务端脚本和可执行文件：.asp .php .jsp .cer .asa .cdx .shtml .soap .rem 等，
+      以及 .exe .bat .cmd .ps1 .psm1 .vbs .vbe .wsf .jse .hta .scr .com；
    3. 上传目录（UploadUser、File、tempFile、Husbandry、HudataUploads）中出现的任何可执行脚本（.aspx .ashx .asmx .config .dll …）；
    4. 可选：与基线清单（-Baseline，上一版发布时生成的 SHA256 清单）比较，列出新增/被修改的 .aspx/.ashx/.asmx/.dll/.config 文件。
 
@@ -64,7 +65,8 @@ $allowList = @(
 
 $scanExt = @('.aspx', '.ashx', '.asmx', '.ascx', '.master', '.asax', '.cs', '.vb', '.config', '.cshtml', '.vbhtml', '.svc',
              '.asp', '.asa', '.cer', '.cdx', '.php', '.jsp', '.jspx', '.shtml', '.stm', '.soap', '.rem', '.txt', '.js', '.html', '.htm', '.xml', '.json', '.ps1', '.bat', '.cmd')
-$forbiddenExt = @('.asp', '.asa', '.cer', '.cdx', '.php', '.php5', '.phtml', '.jsp', '.jspx', '.shtml', '.stm', '.soap', '.rem', '.exe', '.bat', '.cmd', '.ps1', '.vbs')
+$forbiddenExt = @('.asp', '.asa', '.cer', '.cdx', '.php', '.php5', '.phtml', '.jsp', '.jspx', '.shtml', '.stm', '.soap', '.rem', '.exe', '.bat', '.cmd', '.ps1', '.vbs',
+                  '.wsf', '.vbe', '.jse', '.hta', '.scr', '.com', '.psm1')   # Windows 可直接执行的脚本/程序
 $uploadDirNames = @('UploadUser', 'tempFile', 'Husbandry', 'HudataUploads', 'File', 'TempImageFiles')
 $executableExt = @('.aspx', '.ashx', '.asmx', '.ascx', '.asax', '.master', '.config', '.cshtml', '.vbhtml', '.svc', '.dll', '.exe', '.asp', '.php', '.jsp', '.cer', '.asa', '.soap', '.rem', '.shtml')
 

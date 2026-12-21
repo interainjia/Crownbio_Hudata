@@ -22,6 +22,7 @@ cd <复制到的目录>\Security
 ```
 
 - 路径不同时用参数指定：`-SitePath`、`-UploadRoot`、`-LogDir`、`-ArchiveDir`、`-AppPool`。
+- 自动对上传目录设置“禁止应用池账号执行文件”（1.2b），不需要额外参数。
 - 第一步先做 WebShell 扫描，发现可疑文件会立即停止，不做任何改动。
 - 修改 Web.config 前自动备份为 `Web.config.bak-<时间>`，只改 UploadRoot 和 log4net 路径两处，其余内容不变。
 - 可重复执行，已完成的步骤会跳过；执行记录保存在 `<日志目录>\PostDeploy-<时间>.log`。
@@ -56,11 +57,14 @@ icacls "D:\HuData\HudataUploads" /grant "IIS AppPool\hudata:(OI)(CI)M"
 icacls "D:\HuData\HudataUploads" /inheritance:d
 icacls "D:\HuData\HudataUploads" /remove:g "BUILTIN\Users"
 
+# 1.2b 禁止应用池账号执行上传目录中的文件（(OI)(IO) 只作用于文件，不影响进入目录和读写文件；已有文件同时生效）
+icacls "D:\HuData\HudataUploads" /deny "IIS AppPool\hudata:(OI)(IO)(X)"
+
 # 1.3 日志目录
 mkdir D:\HuData\Logs
 icacls "D:\HuData\Logs" /grant "IIS AppPool\hudata:(OI)(CI)M"
 
-# 1.4 检查：应看到 IIS APPPOOL\hudata:(OI)(CI)(M)
+# 1.4 检查：应看到 IIS APPPOOL\hudata:(OI)(CI)(M)；上传目录还应看到 IIS APPPOOL\hudata:(OI)(IO)(DENY)(X)
 icacls "D:\HuData\HudataUploads"
 icacls "D:\HuData\Logs"
 ```
@@ -216,5 +220,7 @@ Move-Item D:\HuData\wwwroot\ServerLog.txt D:\HuData\Logs\
 | 2026-12-03 | `DB-Audit.sql` 配置为每周执行的 SQL Agent 作业 | 数据库 | 待确认 |
 | 2026-12-04 | 发布版本（Release，19:29 打包）：界面美化（登录页动态背景、Sign In With Microsoft、Header/Footer/菜单、MyCrown 图标、内容区/表格/Loading 样式）；发布包 WebShell 扫描通过，更新基线 `wwwroot.baseline.json`；已部署到服务器 | 本地 + 服务器 | 已完成（用户确认） |
 | 2026-12-07 | 发布版本（Release，10:12 打包）：会话超时页 `ErrorMsg.aspx`、无权限/出错页 `Error.aspx` 美化；发布包 WebShell 扫描通过，更新基线 `wwwroot.baseline.json`；已部署到服务器 | 本地 + 服务器 | 已完成（用户确认） |
+| 2026-12-21 | `Server-PostDeploy.ps1` 新增：禁止 `IIS AppPool\hudata` 执行 HudataUploads 中的文件（1.2b，`icacls /deny (OI)(IO)(X)`） | 仓库 | 已完成 |
+| 2026-12-21 | 服务器上执行 1.2b（或重新运行 `Server-PostDeploy.ps1 -Apply`），核对 icacls 输出含 `(OI)(IO)(DENY)(X)`，并在 Revival 页面导入一个 Excel 确认上传正常 | 服务器 | 待确认 |
 
 执行完“待确认”的项后，请把状态改为“已完成”并写上日期。

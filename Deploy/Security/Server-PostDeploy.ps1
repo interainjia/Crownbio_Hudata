@@ -7,7 +7,8 @@
   默认只检查、显示将要做的改动，不修改任何东西；确认无误后加 -Apply 再执行一次。
 
    1. WebShell 扫描网站目录和上传目录；发现问题立即停止，不做任何改动
-   2. 创建上传目录、日志目录，给应用池账号授予修改权限（-RemoveUsersAcl：去掉继承的 BUILTIN\Users 权限）
+   2. 创建上传目录、日志目录，给应用池账号授予修改权限（-RemoveUsersAcl：去掉继承的 BUILTIN\Users 权限）；
+      禁止应用池账号执行上传目录中的文件（icacls /deny (OI)(IO)(X)）
    3. 修改 Web.config：UploadRoot 指向上传目录，log4net 日志路径改到日志目录（修改前自动备份）
    4. 回收应用程序池，使日志文件解除占用
    5. 把网站目录里的 ServerLog.txt 移到日志目录；把旧目录 DBtable、template、UserControls、UploadUser 移到归档目录
@@ -103,6 +104,18 @@ foreach ($d in @($UploadRoot, $LogDir)) {
             & icacls $d /remove:g 'BUILTIN\Users' | Out-Null
         }
     }
+}
+
+# 上传目录中的文件禁止执行：对应用池账号拒绝“执行”权限。
+# (OI)(IO) 表示只作用于文件、不作用于目录本身，所以不影响进入目录；读写、删除文件不受影响（读取 Excel 不需要执行权限）。
+# icacls 会把这条继承权限同时应用到目录中已有的文件。
+$denyAcl = if (Test-Path -LiteralPath $UploadRoot) { & icacls $UploadRoot } else { @() }
+$denyRegex = [regex]::Escape("IIS APPPOOL\$AppPool") + ':\(OI\)\(IO\)\(DENY\)\(X\)'
+if ($denyAcl | Where-Object { $_ -match $denyRegex }) {
+    Ok "$poolAccount 已被禁止执行上传目录中的文件: $UploadRoot"
+} else {
+    Todo "icacls `"$UploadRoot`" /deny `"${poolAccount}:(OI)(IO)(X)`""
+    if ($Apply) { & icacls $UploadRoot /deny "${poolAccount}:(OI)(IO)(X)" | Out-Null; if ($LASTEXITCODE -ne 0) { Stop-Script "设置禁止执行失败: $UploadRoot" } }
 }
 if ($Apply) { foreach ($d in @($UploadRoot, $LogDir)) { Info "icacls $d"; & icacls $d | Select-Object -First 8 | ForEach-Object { Info "  $_" } } }
 

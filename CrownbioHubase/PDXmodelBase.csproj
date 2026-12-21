@@ -1323,7 +1323,6 @@
     <Content Include="Common\autocomplete\main.css" />
     <Content Include="Common\BasePage.aspx" />
     <Content Include="Common\bin\dwz.min.js" />
-    <Content Include="Common\bin\ESC.wsf" />
     <Content Include="Common\css\buttons.css" />
     <Content Include="Common\css\form.css" />
     <Content Include="Common\css\buttons2.css" />
