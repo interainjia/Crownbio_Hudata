@@ -224,7 +224,8 @@ Move-Item D:\HuData\wwwroot\ServerLog.txt D:\HuData\Logs\
 | 2026-12-21 | `Server-PostDeploy.ps1` 新增：禁止 `IIS AppPool\hudata` 执行 HudataUploads 中的文件（1.2b，`icacls /deny (OI)(IO)(X)`） | 仓库 | 已完成 |
 | 2026-12-21 | 服务器上执行 1.2b（或重新运行 `Server-PostDeploy.ps1 -Apply`），核对 icacls 输出含 `(OI)(IO)(DENY)(X)`，并在 Revival 页面导入一个 Excel 确认上传正常 | 服务器 | 待确认 |
 | 2026-12-23 | 新增 `Deploy/DailyCheck`（每日安全日报 + 每 5 分钟实时告警） | 仓库 | 已完成 |
-| 2026-12-23 | 服务器上安装 DailyCheck，填写收件人、备份目录、S3，试跑并确认收到日报（步骤见 `Deploy/DailyCheck/README.md`） | 服务器 | 待确认 |
-| 2026-12-23 | 发布带 `ClientIp.cs` 的版本（登录记录存真实 IP），并在 IIS 日志加 `X-Forwarded-For` 字段（命令见 `Deploy/DailyCheck/README.md` 安装第 5 步）；登录一次，确认 `SYS_USER_LOG` 最新一行的 IP 不是 `10.200.226.x` | 服务器 | 待确认 |
+| 2026-12-23 | 服务器上安装 DailyCheck（`D:\Task Scheduler\DailyCheck`），已收到日报；备份 `HuData_backup_20261223.bak` 已核对上传 S3，大小一致 | 服务器 | 已完成 |
+| 2026-12-23 | 发布版本（Release，19:15 打包）：登录记录存用户真实 IP（`ClientIp.cs`）；已核对 `SYS_USER_LOG` 新记录为真实 IP | 本地 + 服务器 | 已完成 |
+| 2026-12-23 | IIS 日志加 `X-Forwarded-For` 字段（命令见 `Deploy/DailyCheck/README.md` 安装第 5 步） | 服务器 | 已完成（用户确认） |
 
 执行完“待确认”的项后，请把状态改为“已完成”并写上日期。
