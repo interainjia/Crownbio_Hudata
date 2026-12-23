@@ -461,7 +461,7 @@ namespace PDXmodelBase.HuData
                 SYS_USER_LOG sl = null;
                 sl = new SYS_USER_LOG(DealModel.New);
                 sl.LOGIN_TIME = loginUser.LoginTime;
-                sl.IP = context.Request.UserHostAddress;
+                sl.IP = ClientIp.Get(context.Request);
                 sl.USER_CODE = loginUser.USER_CODE;
                 sl.USER_NAME = loginUser.FIRST_NAME + " " + loginUser.LAST_NAME;
                 sl.EMAIL = loginUser.EMAIL;
@@ -533,7 +533,7 @@ namespace PDXmodelBase.HuData
                 SYS_USER_LOG sl = null;
                 sl = new SYS_USER_LOG(DealModel.New);
                 sl.LOGIN_TIME = loginUser.LoginTime;
-                sl.IP = context.Request.UserHostAddress;
+                sl.IP = ClientIp.Get(context.Request);
                 sl.USER_CODE = loginUser.USER_CODE;
                 sl.USER_NAME = loginUser.FIRST_NAME + " " + loginUser.LAST_NAME;
                 sl.EMAIL = loginUser.EMAIL;
@@ -577,7 +577,7 @@ namespace PDXmodelBase.HuData
                 SYS_USER_LOG sl = null;
                 sl = new SYS_USER_LOG(DealModel.New);
                 sl.LOGIN_TIME = loginUser.LoginTime;
-                sl.IP = context.Request.UserHostAddress;
+                sl.IP = ClientIp.Get(context.Request);
                 sl.USER_CODE = loginUser.USER_CODE;
                 sl.USER_NAME = loginUser.FIRST_NAME + " " + loginUser.LAST_NAME;
                 sl.EMAIL = loginUser.EMAIL;
