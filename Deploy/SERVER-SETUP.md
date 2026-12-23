@@ -198,6 +198,7 @@ Move-Item D:\HuData\wwwroot\ServerLog.txt D:\HuData\Logs\
 - [ ] 第 6 节：发布、扫描、复查
 - [ ] 登录网站，在 Revival 页面导入一个 Excel，确认 `D:\HuData\HudataUploads\tempFile\` 生成新文件
 - [ ] 访问 `/ServerLog.txt`、`/trace.axd`，应为 404 或拒绝
+- [ ] 安装每日安全检查：`Deploy/DailyCheck/README.md`，配置文件从旧服务器复制
 - [ ] 数据库服务器也更换时：第 5 节
 
 ---
@@ -222,5 +223,8 @@ Move-Item D:\HuData\wwwroot\ServerLog.txt D:\HuData\Logs\
 | 2026-12-07 | 发布版本（Release，10:12 打包）：会话超时页 `ErrorMsg.aspx`、无权限/出错页 `Error.aspx` 美化；发布包 WebShell 扫描通过，更新基线 `wwwroot.baseline.json`；已部署到服务器 | 本地 + 服务器 | 已完成（用户确认） |
 | 2026-12-21 | `Server-PostDeploy.ps1` 新增：禁止 `IIS AppPool\hudata` 执行 HudataUploads 中的文件（1.2b，`icacls /deny (OI)(IO)(X)`） | 仓库 | 已完成 |
 | 2026-12-21 | 服务器上执行 1.2b（或重新运行 `Server-PostDeploy.ps1 -Apply`），核对 icacls 输出含 `(OI)(IO)(DENY)(X)`，并在 Revival 页面导入一个 Excel 确认上传正常 | 服务器 | 待确认 |
+| 2026-12-23 | 新增 `Deploy/DailyCheck`（每日安全日报 + 每 5 分钟实时告警） | 仓库 | 已完成 |
+| 2026-12-23 | 服务器上安装 DailyCheck，填写收件人、备份目录、S3，试跑并确认收到日报（步骤见 `Deploy/DailyCheck/README.md`） | 服务器 | 待确认 |
+| 2026-12-23 | 发布带 `ClientIp.cs` 的版本（登录记录存真实 IP），并在 IIS 日志加 `X-Forwarded-For` 字段（命令见 `Deploy/DailyCheck/README.md` 安装第 5 步）；登录一次，确认 `SYS_USER_LOG` 最新一行的 IP 不是 `10.200.226.x` | 服务器 | 待确认 |
 
 执行完“待确认”的项后，请把状态改为“已完成”并写上日期。

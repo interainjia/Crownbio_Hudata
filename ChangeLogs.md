@@ -1,4 +1,19 @@
-﻿# 2026.12.17
+﻿# 2026.12.23
+
+## 网站安全性每日提醒
+
+新增 `Deploy/DailyCheck/`：每天 08:00 检查磁盘、证书、IP 封禁、数据库备份、网站访问、登录异常、关键服务、CPU/内存、错误日志并发邮件；每 5 分钟检查一次紧急问题，立即告警。脚本只读。安装步骤和判断规则见 `Deploy/DailyCheck/README.md`，**待在服务器上安装**。
+
+## 登录记录改存用户真实 IP
+
+网站在 AWS 负载均衡后面，`SYS_USER_LOG.IP` 一直存的是 `Request.UserHostAddress`，现在得到的是负载均衡的内网 IP（`10.200.226.x`），查不出是谁登录的。
+
+- 新增 `CommonClass/ClientIp.cs`：请求来自负载均衡时，取 `X-Forwarded-For` 最右边的 IP（由负载均衡追加，左边的可以伪造，不用）；直接访问的仍用 `UserHostAddress`
+- `userLogin.ashx.cs` 三处写登录记录的地方改用它
+- 负载均衡网段默认 `10.200.226.0/24`；以后变了，在服务器 Web.config 的 appSettings 加 `TrustedProxies` 覆盖，不用改代码
+- 已有的历史记录不会修正。需要重新编译发布 `PDXmodelBase`
+
+# 2026.12.17
 
 ## Tissue Withdraw 与 Stock Locations 的编辑权限
 

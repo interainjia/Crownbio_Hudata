@@ -173,3 +173,6 @@ CrownbioHubase/UploadUser/
 # 发布包（本地打包上传服务器用，不提交）
 wwwroot.zip
 wwwroot.baseline.json
+
+# 每日安全检查的服务器配置（含收件人、凭证路径），只拷到服务器，不提交
+Deploy/DailyCheck/server/

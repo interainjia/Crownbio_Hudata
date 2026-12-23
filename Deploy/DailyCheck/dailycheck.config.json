@@ -1,0 +1,50 @@
+{
+  // HuData 网站安全性每日提醒的配置。每次运行都会重新读取，改完即生效。说明见 README.md
+  // 注释必须单独占一行；路径里的反斜杠要写两个
+  // 数据库连接串、发信配置、网站日志路径都从站点 Web.config 读取，不在这里重复填
+  "SitePath": "D:\\HuData\\wwwroot",
+  // 状态和日志放哪里；留空 = 脚本所在目录
+  "DataDir": "",
+
+  // 【必填】To：收件人，可以多个。只在服务器上填，不提交到仓库
+  "Mail": { "Enabled": true, "To": [] },
+
+  "Disk": { "YellowPct": 85, "RedPct": 95 },
+  "Cert": { "YellowDays": 30, "RedDays": 7 },
+  // MustContain：正常的登录页里一定有的文字。出错页可能也返回 200，只看状态码会漏掉
+  "Site": { "Url": "https://hudata.crownbio.com/HuData/Login.aspx", "CertPort": 443, "SlowSeconds": 5, "MustContain": "userLogin.ashx" },
+
+  // CompanyIps：公司出口 IP，出现在封禁规则里就是误封；从这些 IP 登录也不算陌生
+  "Block": { "CheckFirewall": true, "CompanyIps": [ "39.155.157.194", "58.210.198.250", "218.4.87.18", "218.4.87.22" ] },
+
+  "Backup": {
+    // 【必填】数据库备份写到哪个目录。留空时日报会一直报 🟡
+    "Dir": "",
+    // 每个库写一条，分别检查，例如 [ "hudata*", "HuBase*" ]。不要只写 "*"，会把日志当成备份
+    "Patterns": [ "HuData_backup_*.bak" ],
+    // 备份用的 Windows 计划任务名；用 SQL Agent 作业备份的留空
+    "TaskName": "",
+    "ShrinkPct": 30,
+    "SevenZip": "C:\\Program Files\\7-Zip\\7z.exe",
+    // 【必填】任务以 SYSTEM 运行，读不到个人账号下的 AWS 凭证，要用 CredentialsFile 指定（只需要 s3:ListBucket）
+    "S3": { "Bucket": "", "Prefix": "", "Region": "", "Profile": "", "CredentialsFile": "", "AwsExe": "C:\\Program Files\\Amazon\\AWSCLIV2\\aws.exe" }
+  },
+
+  // NewIpLevel：陌生 IP 登录成功报 red 还是 yellow。误报太多时改成 yellow
+  // BalancerIps：AWS 负载均衡的内网网段。请求来源落在这里，说明看不到用户真实 IP，日报会提示
+  "Login": { "MaxFailuresPerIp": 20, "KnownIpDays": 90, "NewIpLevel": "red", "BalancerIps": [ "10.200.226.0/24" ] },
+
+  // 支持通配符。aspnet_state 停了所有人都登录不了。数据库另外用站点连接串实际连接一次；
+  // 数据库装在本机时可以再加上 "MSSQLSERVER"
+  "Services": [ "W3SVC", "aspnet_state" ],
+  "AppPool": "hudata",
+  // 需要顺带检查的计划任务，例如 { "Name": "xxx", "MaxAgeHours": 25 }
+  "Tasks": [],
+
+  "Load": { "YellowPct": 85, "RedPct": 95 },
+  // IisLogDir 留空 = 按 SitePath 从 IIS 配置里自动找
+  "Errors": { "IisLogDir": "", "MinCount": 20, "DbFailRed": 10 },
+
+  // 实时告警：发现问题后隔 ConfirmDelaySeconds 秒复查，仍有问题才发；没恢复时每 RepeatHours 小时再提醒一次
+  "Realtime": { "ConfirmDelaySeconds": 30, "RepeatHours": 4 }
+}
