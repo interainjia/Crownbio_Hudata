@@ -75,8 +75,8 @@ namespace PDXmodelBase.HuData
             }
             // ==============================================================
 
-            // 3. 告诉前端跳转回登录页
-            context.Response.Write("Login.aspx");
+            // 3. 告诉前端跳转回登录页（signedout=1：登录页显示 "You have signed out."）
+            context.Response.Write("Login.aspx?signedout=1");
 
         }
         public bool IsReusable

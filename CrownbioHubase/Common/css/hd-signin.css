@@ -1,0 +1,214 @@
+﻿/* 登录页（HuData/Login.aspx）专用样式，参照 dataportal.crownbio.com 登录页：
+   深青渐变背景 + 左上角 logo + 居中标题和 Microsoft 登录按钮。
+   注册 / 找回密码 / 错误页仍使用 hd-login.css */
+
+html, body.hd-signin {
+    margin: 0;
+    height: 100%;
+}
+
+body.hd-signin {
+    background: #032f44;
+    color: #fff;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.si-page {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 96px 24px 72px;
+    text-align: center;
+    overflow: hidden;
+    background: linear-gradient(155deg, #075e70, #04465a 40%, #032f44 75%, #021f30);
+}
+
+/* ---------- 背景动效 ---------- */
+.si-fx {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.si-glow {
+    position: absolute;
+    top: -60px;
+    width: 220px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79, 227, 168, .33), transparent 65%);
+    animation: si-glow 12s ease-in-out infinite;
+}
+
+.si-glow-1 { left: 8%; }
+.si-glow-2 { left: 34%; animation-delay: -3s; }
+.si-glow-3 { left: 58%; animation-delay: -6s; }
+.si-glow-4 { left: 82%; animation-delay: -9s; }
+
+.si-glow-2, .si-glow-4 {
+    background: radial-gradient(circle, rgba(155, 123, 255, .33), transparent 65%);
+}
+
+@keyframes si-glow {
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: .7; }
+    50%      { transform: translate(30px, 6px) scale(1.15); opacity: 1; }
+}
+
+/* 四角星，由 Login.aspx 底部脚本生成 */
+.si-star {
+    position: absolute;
+    animation: si-twinkle 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px currentColor);
+}
+
+@keyframes si-twinkle {
+    0%, 100% { opacity: .15; transform: scale(.6); }
+    50%      { opacity: 1; transform: scale(1.1); }
+}
+
+.si-stripe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-image: linear-gradient(90deg, transparent, #7cf5c4, #9b7bff, #7cf5c4, transparent);
+    background-size: 200% 100%;
+    animation: si-stripe 8s linear infinite;
+}
+
+@keyframes si-stripe { to { background-position: 200% 0; } }
+
+/* ---------- 内容 ---------- */
+.si-logo {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    height: 40px;
+    width: auto;
+    opacity: .55;
+}
+
+.si-panel {
+    position: relative;
+    width: 100%;
+    max-width: 450px;
+    margin: 0;
+}
+
+.si-panel h1 {
+    margin: 0 0 40px 0;
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+}
+
+#azure-signin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    height: 64px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #f6bb1d, #f7901e 55%, #e65a30);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .25);
+    transition: transform .15s ease, filter .15s ease;
+}
+
+#azure-signin:hover,
+#azure-signin:focus {
+    color: #fff;
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+#azure-signin:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .6);
+}
+
+/* 正在跳转：防止重复点击 */
+#azure-signin[aria-busy="true"] {
+    opacity: .7;
+    pointer-events: none;
+    transform: none;
+}
+
+/* 微软四色图标：按钮是橙色渐变，垫白底才看得清 */
+.ms-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    margin-right: 12px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+}
+
+.ms-logo {
+    width: 18px;
+    height: 18px;
+    background-image:
+        linear-gradient(#f25022, #f25022),
+        linear-gradient(#7fba00, #7fba00),
+        linear-gradient(#00a4ef, #00a4ef),
+        linear-gradient(#ffb900, #ffb900);
+    background-position: top left, top right, bottom left, bottom right;
+    background-size: 8px 8px;
+    background-repeat: no-repeat;
+}
+
+#login-status {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .5);
+}
+
+#login-status:empty { display: none; }
+
+#login-error {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ffb4a8;
+}
+
+.si-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, .3);
+}
+
+@media (min-width: 768px) {
+    .si-logo { left: 32px; top: 28px; height: 52px; }
+}
+
+@media (max-width: 480px) {
+    .si-panel h1 { font-size: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .si-glow, .si-star, .si-stripe { animation: none; }
+    #azure-signin { transition: none; }
+}

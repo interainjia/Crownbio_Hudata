@@ -11,6 +11,9 @@ namespace PDXmodelBase.HuData
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            // 只允许 SSO 登录，注册 / 找回密码已停用，跳回登录页
+            Response.Redirect("Login.aspx", true);
+
             // 防止重置链接（含令牌）被缓存或通过 Referer 泄露
             Response.Cache.SetCacheability(HttpCacheability.NoCache);
             Response.Cache.SetNoStore();

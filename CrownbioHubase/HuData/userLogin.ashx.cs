@@ -27,6 +27,13 @@ namespace PDXmodelBase.HuData
             LanguageHelper.SetResourceManager("en-US");
             context.Response.ContentType = "text/plain";
             string Method = context.Request.Params["M"];
+            // 网站只允许 SSO 登录：账号密码登录、注册、找回密码接口已停用（恢复时去掉此处判断）
+            if (IsPasswordAccountMethod(Method))
+            {
+                context.Response.StatusCode = 403;
+                context.Response.Write(PasswordLoginDisabledMsg);
+                return;
+            }
             string name = "";
             string pwd = "";
 
@@ -135,6 +142,14 @@ namespace PDXmodelBase.HuData
                     DisableUser(context, idd);
                     break;
             }
+        }
+
+        private const string PasswordLoginDisabledMsg = "Username/password login is disabled. Please use Sign In With Microsoft.";
+
+        /// <summary>已停用的本地账号接口：账号密码登录、注册、找回密码</summary>
+        private static bool IsPasswordAccountMethod(string method)
+        {
+            return method == "userLogin" || method == "register" || method == "forgot" || method == "resetPassword";
         }
 
         private const string CrownbioPasswordMsg = "The password of a CrownBio account is managed by Azure AD. Please use Sign In With Microsoft, or reset your password at https://password.crownbio.com.";

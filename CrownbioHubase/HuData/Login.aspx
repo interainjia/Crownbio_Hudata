@@ -1,58 +1,19 @@
 ﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="PDXmodelBase.HuData.Login" %>
 
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!DOCTYPE html>
 
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html lang="en">
 <head runat="server">
-    <title>Login</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · HuData | Crown Bioscience</title>
     <link rel="shortcut icon" href="../images/favicon.svg" />
     <link rel="stylesheet" type="text/css" href="../Common/easyui-1.3.2/themes/particular_blue.css" />
     <script src="../Common/easyui-1.2.5/jquery-1.7.1.min.js" type="text/javascript"></script>
     <script type="text/javascript" src="../Common/easyui-1.2.5/jquery.easyui.min.js"></script>
     <link rel="stylesheet" type="text/css" href="../Common/easyui-1.2.5/themes/default/easyui.css" />
-    <script type="text/javascript">
-        $(function () {
-            function isPlaceholer() {
-                var input = document.createElement('input');
-                return "placeholder" in input;
-            }
-            //不支持的代码
-            if (!isPlaceholer()) {
-                input("username", "Username"); //s即时input框的ID
-                input("password", "Password"); //s即时input框的ID
-            }
-            function input(theInput, val) {
-                var $input = $("#" + theInput + "");
-                var val = val;
-                $input.attr({ value: val });
-                $input.focus(function () {
-                    if ($input.val() == val) {
-                        $(this).attr({ value: "" });
-                    }
-                }).blur(function () {
-                    if ($input.val() == "") {
-                        $(this).attr({ value: val });
-                    }
-                });
-            }
-        });
-    </script>
     <link rel="stylesheet" type="text/css" href="../Common/css/hd-theme.css?v=20261204" />
-    <link rel="stylesheet" type="text/css" href="../Common/css/hd-login.css?v=20261204" />
-
-    <script type="text/javascript">
-        function quickQueryCust(evt) {
-            evt = (evt) ? evt : ((window.event) ? window.event : "") //兼容IE和Firefox获得keyBoardEvent对象
-            var key = evt.keyCode ? evt.keyCode : evt.which; //兼容IE和Firefox获得keyBoardEvent对象的键值
-            if (key == 13) { //判断是否是回车事件。
-                userLogin_click();
-
-            }
-        }
-    </script>
-
-
-
+    <link rel="stylesheet" type="text/css" href="../Common/css/hd-signin.css?v=20261224a" />
 
     <script type="text/javascript">
         // 登录结果统一处理
@@ -84,29 +45,9 @@
                         handleLoginResult(results, function (err) {
                             // Azure 登录失败时在页面上提示（不弹框）
                             console.log("登录失败信息：", err);
+                            $('#login-status').text('');
                             $('#login-error').text(err).show();
                         });
-                    }
-                })
-            }
-        }
-
-        // 账号 + 密码登录：仅限外部客户（校验本地密码哈希）；冠科员工只能用 Sign In With Microsoft
-        function userLogin_click() {
-            var name = $.trim($('#username').val());
-            var pwd = $('#password').val();
-            if (name != "" && pwd != "") {
-                $.ajax({
-                    type: "POST",
-                    url: "userLogin.ashx?M=userLogin",
-                    data: { name: name, pwd: pwd, remember: $('#id_remember').is(':checked') ? "true" : "false" },
-                    success: function (results) {
-                        handleLoginResult(results, function (err) {
-                            $.messager.alert("info", err, "info", null);
-                        });
-                    },
-                    error: function (xhr) {
-                        $.messager.alert("info", xhr.responseText || "Login failed.", "info", null);
                     }
                 })
             }
@@ -114,50 +55,62 @@
     </script>
 
 </head>
-<body class="hd-auth">
-    <!-- 动态背景：渐变底色 + 光晕 + 星点 + 飘落粒子（粒子由 hd-login-bg.js 生成） -->
-    <div class="lb-bg" aria-hidden="true">
-        <div class="lb-glow lb-glow-1"></div>
-        <div class="lb-glow lb-glow-2"></div>
-        <div class="lb-glow lb-glow-3"></div>
-        <div class="lb-glow lb-glow-4"></div>
-        <div class="lb-particles" id="lbParticles"></div>
-    </div>
-    <div class="hd-auth-wrap">
-        <form id="login" class="hd-card" runat="server">
-            <div class="hd-card-logo">
-                <img src="../images/CROWN BIOSCIENCE - Final Corporate Logo - RGB.svg" alt="Crown Bioscience" />
-            </div>
-            <div class="hd-card-title">Access CrownBio <span class="hd-brand">HuData</span></div>
-            <div id="azure-callout">
-                CrownBio employees, please use <strong>Sign In With Microsoft</strong> to log in.<br />
-                Username / password login is for external customers only.
-            </div>
+<body class="hd-signin">
+    <div class="si-page">
+        <div class="si-fx" id="siFx" aria-hidden="true">
+            <span class="si-glow si-glow-1"></span>
+            <span class="si-glow si-glow-2"></span>
+            <span class="si-glow si-glow-3"></span>
+            <span class="si-glow si-glow-4"></span>
+            <span class="si-stripe"></span>
+        </div>
+        <img class="si-logo" src="../images/crown-logo-white.svg" alt="Crown Bioscience" />
+        <form id="login" class="si-panel" runat="server">
+            <h1>HuData</h1>
             <a id="azure-signin" href="https://uc.crownbio.com/sysuser/loginazure?r=hudata.crownbio.com/HuData/Login.aspx&amp;s=1&amp;l=en-US">
-                <span class="ms-logo"></span>Sign In With Microsoft
+                <span class="ms-tile" aria-hidden="true"><span class="ms-logo"></span></span>Sign in with Microsoft
             </a>
-            <div id="login-error" style="display: none;"></div>
-            <div id="divider">OR</div>
-            <fieldset id="inputs">
-                <input id="username" type="text" placeholder="Username" autofocus required />
-                <input id="password" type="password" onkeydown="return quickQueryCust(event)" placeholder="Password" required />
-            </fieldset>
-            <fieldset id="actions">
-                <input id="submit" type="button" value="Log In" onclick="userLogin_click()" />
-                <div class="hd-login-row">
-                    <label for="id_remember" title="If checked your username will be remembered on this computer for 1 week">
-                        <input id="id_remember" name="id_remember" type="checkbox" />Remember Me
-                    </label>
-                    <a href="Forget.aspx" title="CrownBio employees: please reset your password at password.crownbio.com">Forgot your password?</a>
-                </div>
-                <div class="hd-login-register">
-                    Not a user? <a href="Register.aspx">Register now!</a>
-                </div>
-                <div class="hd-login-note">We recommend Google Chrome or Firefox for the best browser experience on this website.</div>
-            </fieldset>
+            <div id="login-status" role="status"></div>
+            <div id="login-error" role="alert" style="display: none;"></div>
         </form>
+        <div class="si-footer">&copy; <%= DateTime.Now.Year %> Crown Bioscience</div>
     </div>
-    <div class="lb-footer">&copy; <%= DateTime.Now.Year %> Crown Bioscience Inc. All rights reserved.</div>
-    <script type="text/javascript" src="../Common/js/hd-login-bg.js?v=20261204"></script>
+    <script type="text/javascript">
+        // 按钮下方的状态提示：退出登录后、跳转到 Microsoft 时
+        (function () {
+            var btn = document.getElementById('azure-signin');
+            var status = document.getElementById('login-status');
+            if (/[?&]signedout=1(&|$)/.test(window.location.search)) {
+                status.textContent = 'You have signed out.';
+            }
+            btn.addEventListener('click', function (e) {
+                // 在新标签页 / 新窗口打开时，本页不会跳转
+                if (e.ctrlKey || e.shiftKey || e.metaKey) return;
+                document.getElementById('login-error').style.display = 'none';
+                status.textContent = 'Redirecting to Microsoft…';
+                btn.setAttribute('aria-busy', 'true');
+            });
+            // 从 Microsoft 页面点浏览器“后退”回来时，恢复按钮
+            window.addEventListener('pageshow', function (e) {
+                if (e.persisted) {
+                    status.textContent = '';
+                    btn.removeAttribute('aria-busy');
+                }
+            });
+        })();
+
+        // 背景四角星：固定位置，错开闪烁
+        (function () {
+            var colors = ['#7CF5C4', '#4FE3A8', '#9B7BFF'], html = '';
+            for (var i = 0; i < 18; i++) {
+                if (i === 4) continue; // 这颗正好落在标题后面
+                var size = 16 + (i % 3) * 6;
+                html += '<svg class="si-star" width="' + size + '" height="' + size + '" viewBox="-8 -8 16 16" style="left:' + (5 + i * 11) % 92
+                    + '%;top:' + (8 + (i * 9) % 64) + '%;color:' + colors[i % 3] + ';animation-duration:' + (3 + i % 3) + 's;animation-delay:-' + (i * 1.37 % 10).toFixed(2)
+                    + 's"><path fill="currentColor" d="M0 -4C.48 -.48 .48 -.48 4 0C.48 .48 .48 .48 0 4C-.48 .48 -.48 .48 -4 0C-.48 -.48 -.48 -.48 0 -4Z"/></svg>';
+            }
+            document.getElementById('siFx').insertAdjacentHTML('beforeend', html);
+        })();
+    </script>
 </body>
 </html>

@@ -1,4 +1,26 @@
-﻿# 2026.12.23
+﻿# 2026.12.24
+
+## 登录页改版
+
+参照 dataportal.crownbio.com 的登录页：深青渐变背景，白色 logo 放左上角，中间是 HuData 标题和橙色 Sign in with Microsoft 按钮。去掉了 “CrownBio employees, please use…” 提示、浏览器建议和白色卡片。
+
+- 新增 `Common/css/hd-signin.css`（只用于登录页，`hd-login.css` 仍供错误页等使用）、`images/crown-logo-white.svg`
+- 按钮下方加状态提示：点击登录后显示 “Redirecting to Microsoft…”，退出登录后显示 “You have signed out.”（`Logout1.ashx.cs` 改为跳回 `Login.aspx?signedout=1`）
+- 发布时这两个文件要和 `Login.aspx` 一起发
+
+## 只保留 SSO 登录，停用密码登录、注册和找回密码
+
+目前只有公司内部员工使用，`HuData/Login.aspx` 隐藏了用户名/密码登录，以及 Remember Me、忘记密码、注册入口，只留 Sign In With Microsoft。
+
+- 登录页删除了密码登录的输入框、入口和脚本
+- `userLogin.ashx.cs`：`M=userLogin`、`register`、`forgot`、`resetPassword` 一律返回 403；SSO 登录（`userLoginAuto`）、修改资料、审批不受影响
+- `Register.aspx`、`Forget.aspx`：访问时跳回 `Login.aspx`，已发出的重置密码链接也随之失效
+- **影响**：外部客户和本地账号无法登录；新员工不能再自助注册，而 SSO 登录要求 `SYS_USER` 中已有该邮箱，用户管理页也没有新增功能，新账号需另行添加
+- 未改动：`/actionapi/Hudata/SaveRequest` 仍以 email + 密码 + X-API-Key 鉴权
+- 恢复时参照提交 `be0334b` 中的 `Login.aspx`，并还原上述三个 `.cs` 文件
+- 需要重新编译发布 `PDXmodelBase`，并发布 `Login.aspx`、`hd-signin.css`、`crown-logo-white.svg`
+
+# 2026.12.23
 
 ## 网站安全性每日提醒
 
